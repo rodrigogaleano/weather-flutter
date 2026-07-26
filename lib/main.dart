@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:rg_design_system/rg_design_system.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
 
 void main() {
@@ -13,6 +14,10 @@ class WeatherApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      // themeMode is left at its ThemeMode.system default until the settings
+      // screen owns the choice.
+      theme: RGTheme.light,
+      darkTheme: RGTheme.dark,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
