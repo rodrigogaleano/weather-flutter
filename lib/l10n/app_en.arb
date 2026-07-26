@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Weather",
+  "@appTitle": {
+    "description": "The product name. Shown as the window title and as the wordmark in the mobile top bar; kept untranslated across locales."
+  }
+}
