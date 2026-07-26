@@ -3,9 +3,8 @@
 /// Repositories return one of these instead of throwing, so a Cubit can switch
 /// exhaustively on the outcome and no backend exception ever reaches the UI.
 ///
-/// Unlike the single-parameter shape used in the sibling `todo-flutter`, the
-/// failure is typed as [F] rather than as an [Exception]. The layer's own
-/// failure vocabulary lives in `domain/` as a plain enum, and a Cubit reads it
+/// The failure is typed as [F] rather than as an [Exception]: each layer's
+/// failure vocabulary lives in `domain/` as a plain enum, so a Cubit reads it
 /// without a wrapper exception or a downcast.
 sealed class Result<T, F> {
   const Result();
