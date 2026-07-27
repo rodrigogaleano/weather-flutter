@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:weather_flutter/data/api/api_failure.dart';
 import 'package:weather_flutter/utils/result.dart';
 
@@ -14,7 +16,17 @@ class ApiService {
           connectTimeout: _timeout,
           receiveTimeout: _timeout,
         ),
+      ) {
+    if (kDebugMode) {
+      _dio.interceptors.add(
+        PrettyDioLogger(
+          requestHeader: true,
+          requestBody: true,
+          compact: false,
+        ),
       );
+    }
+  }
 
   final Dio _dio;
 
