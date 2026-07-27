@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weather_flutter/data/api/api_client.dart';
 import 'package:weather_flutter/data/api/api_failure.dart';
-import 'package:weather_flutter/data/api/api_service.dart';
 import 'package:weather_flutter/utils/json.dart';
 
 import '../../support/result_helpers.dart';
@@ -29,10 +29,8 @@ class _FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-ApiService _serviceWith(_FakeAdapter adapter) {
-  final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
-    ..httpClientAdapter = adapter;
-  return ApiService(dio);
+ApiClient _clientWith(_FakeAdapter adapter) {
+  return ApiClient.withDio(Dio()..httpClientAdapter = adapter);
 }
 
 _FakeAdapter _respondingWith(
@@ -60,44 +58,73 @@ _FakeAdapter _failingWith(DioExceptionType type) {
 String _name(Object? data) => jsonString(jsonObject(data)['name']);
 
 void main() {
-  group('ApiService.get', () {
+  group('ApiClient.get', () {
     test('parses a 200 payload', () async {
-      final service = _serviceWith(_respondingWith('{"name":"Tokyo"}'));
+      final client = _clientWith(_respondingWith('{"name":"Tokyo"}'));
 
-      final result = await service.get('/place', parse: _name);
+      final result = await client.get(
+        OpenMeteoHost.forecast,
+        '/place',
+        parse: _name,
+      );
 
       expect(okValue(result), 'Tokyo');
     });
 
     test('sends the path and query parameters', () async {
       final adapter = _respondingWith('{"name":"Tokyo"}');
-      final service = _serviceWith(adapter);
+      final client = _clientWith(adapter);
 
-      await service.get(
+      await client.get(
+        OpenMeteoHost.forecast,
         '/place',
         parse: _name,
         queryParameters: {'q': 'tok', 'count': 10},
       );
 
-      expect(adapter.captured!.path, '/place');
+      expect(adapter.captured!.uri.path, '/v1/place');
       expect(adapter.captured!.queryParameters, {'q': 'tok', 'count': 10});
-      expect(adapter.captured!.uri.host, 'example.test');
+    });
+
+    test('routes each host to its own origin', () async {
+      const origins = {
+        OpenMeteoHost.forecast: 'api.open-meteo.com',
+        OpenMeteoHost.geocoding: 'geocoding-api.open-meteo.com',
+      };
+
+      for (final entry in origins.entries) {
+        final adapter = _respondingWith('{"name":"Tokyo"}');
+        final client = _clientWith(adapter);
+
+        await client.get(entry.key, '/place', parse: _name);
+
+        expect(adapter.captured!.uri.host, entry.value, reason: '${entry.key}');
+        expect(adapter.captured!.uri.scheme, 'https');
+      }
     });
 
     test('reports a non-2xx as a bad response', () async {
-      final service = _serviceWith(_respondingWith('{}', status: 500));
+      final client = _clientWith(_respondingWith('{}', status: 500));
 
-      final result = await service.get('/place', parse: _name);
+      final result = await client.get(
+        OpenMeteoHost.forecast,
+        '/place',
+        parse: _name,
+      );
 
       expect(errorFailure(result), ApiFailure.badResponse);
     });
 
     test('reports a connection error as a network failure', () async {
-      final service = _serviceWith(
+      final client = _clientWith(
         _failingWith(DioExceptionType.connectionError),
       );
 
-      final result = await service.get('/place', parse: _name);
+      final result = await client.get(
+        OpenMeteoHost.forecast,
+        '/place',
+        parse: _name,
+      );
 
       expect(errorFailure(result), ApiFailure.network);
     });
@@ -110,36 +137,52 @@ void main() {
       ];
 
       for (final type in timeouts) {
-        final service = _serviceWith(_failingWith(type));
+        final client = _clientWith(_failingWith(type));
 
-        final result = await service.get('/place', parse: _name);
+        final result = await client.get(
+          OpenMeteoHost.forecast,
+          '/place',
+          parse: _name,
+        );
 
         expect(errorFailure(result), ApiFailure.network, reason: '$type');
       }
     });
 
     test('reports a cancellation as unknown', () async {
-      final service = _serviceWith(_failingWith(DioExceptionType.cancel));
+      final client = _clientWith(_failingWith(DioExceptionType.cancel));
 
-      final result = await service.get('/place', parse: _name);
+      final result = await client.get(
+        OpenMeteoHost.forecast,
+        '/place',
+        parse: _name,
+      );
 
       expect(errorFailure(result), ApiFailure.unknown);
     });
 
     test('reports a body that is not json as a bad response', () async {
-      final service = _serviceWith(
+      final client = _clientWith(
         _respondingWith('not json', contentType: Headers.textPlainContentType),
       );
 
-      final result = await service.get('/place', parse: _name);
+      final result = await client.get(
+        OpenMeteoHost.forecast,
+        '/place',
+        parse: _name,
+      );
 
       expect(errorFailure(result), ApiFailure.badResponse);
     });
 
     test('reports a payload the parser rejects as a bad response', () async {
-      final service = _serviceWith(_respondingWith('{"unexpected":1}'));
+      final client = _clientWith(_respondingWith('{"unexpected":1}'));
 
-      final result = await service.get('/place', parse: _name);
+      final result = await client.get(
+        OpenMeteoHost.forecast,
+        '/place',
+        parse: _name,
+      );
 
       expect(errorFailure(result), ApiFailure.badResponse);
     });

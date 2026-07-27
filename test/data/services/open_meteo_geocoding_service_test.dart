@@ -3,7 +3,7 @@ import 'package:weather_flutter/data/api/api_failure.dart';
 import 'package:weather_flutter/data/services/open_meteo_geocoding_service.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
 
-import '../../support/fake_api_service.dart';
+import '../../support/fake_api_client.dart';
 import '../../support/result_helpers.dart';
 
 const _payload = '''
@@ -33,7 +33,7 @@ void main() {
   group('OpenMeteoGeocodingService.search', () {
     test('maps every result onto a location', () async {
       final service = OpenMeteoGeocodingService(
-        api: FakeApiService.respondingWith(_payload),
+        api: FakeApiClient.respondingWith(_payload),
       );
 
       final result = await service.search('Sa');
@@ -51,7 +51,7 @@ void main() {
 
     test('treats a payload without results as an empty list', () async {
       final service = OpenMeteoGeocodingService(
-        api: FakeApiService.respondingWith('{}'),
+        api: FakeApiClient.respondingWith('{}'),
       );
 
       final result = await service.search('Zephyria');
@@ -63,7 +63,7 @@ void main() {
       const body =
           '{"results":[{"name":"Nowhere","latitude":1.5,"longitude":2.5}]}';
       final service = OpenMeteoGeocodingService(
-        api: FakeApiService.respondingWith(body),
+        api: FakeApiClient.respondingWith(body),
       );
 
       final result = await service.search('Nowhere');
@@ -74,7 +74,7 @@ void main() {
     });
 
     test('passes the query and language through', () async {
-      final api = FakeApiService.respondingWith('{}');
+      final api = FakeApiClient.respondingWith('{}');
       final service = OpenMeteoGeocodingService(api: api);
 
       await service.search('Sa', language: 'pt');
@@ -87,7 +87,7 @@ void main() {
     test('reports a result missing its name as a bad response', () async {
       const body = '{"results":[{"latitude":1.5,"longitude":2.5}]}';
       final service = OpenMeteoGeocodingService(
-        api: FakeApiService.respondingWith(body),
+        api: FakeApiClient.respondingWith(body),
       );
 
       final result = await service.search('Sa');
@@ -104,7 +104,7 @@ void main() {
 
       for (final entry in expected.entries) {
         final service = OpenMeteoGeocodingService(
-          api: FakeApiService.failingWith(entry.key),
+          api: FakeApiClient.failingWith(entry.key),
         );
 
         final result = await service.search('Sa');

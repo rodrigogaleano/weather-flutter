@@ -1,4 +1,4 @@
-import 'package:weather_flutter/data/api/api_service.dart';
+import 'package:weather_flutter/data/api/api_client.dart';
 import 'package:weather_flutter/data/services/failure_mapping.dart';
 import 'package:weather_flutter/data/services/weather_service.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
@@ -7,13 +7,12 @@ import 'package:weather_flutter/domain/weather/weather_failure.dart';
 import 'package:weather_flutter/utils/json.dart';
 import 'package:weather_flutter/utils/result.dart';
 
-const forecastBaseUrl = 'https://api.open-meteo.com/v1';
 const _path = '/forecast';
 
 class OpenMeteoWeatherService implements WeatherService {
   OpenMeteoWeatherService({required this.api});
 
-  final ApiService api;
+  final ApiClient api;
 
   @override
   Future<Result<CurrentWeather, WeatherFailure>> fetchCurrent({
@@ -21,6 +20,7 @@ class OpenMeteoWeatherService implements WeatherService {
     required double longitude,
   }) async {
     final result = await api.get<CurrentWeather>(
+      OpenMeteoHost.forecast,
       _path,
       parse: _toCurrentWeather,
       queryParameters: {

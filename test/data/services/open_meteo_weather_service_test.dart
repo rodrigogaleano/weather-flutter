@@ -4,7 +4,7 @@ import 'package:weather_flutter/data/services/open_meteo_weather_service.dart';
 import 'package:weather_flutter/domain/weather/weather_condition.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
 
-import '../../support/fake_api_service.dart';
+import '../../support/fake_api_client.dart';
 import '../../support/result_helpers.dart';
 
 const _payload = '''
@@ -29,7 +29,7 @@ void main() {
   group('OpenMeteoWeatherService.fetchCurrent', () {
     test('reads every field off the payload', () async {
       final service = OpenMeteoWeatherService(
-        api: FakeApiService.respondingWith(_payload),
+        api: FakeApiClient.respondingWith(_payload),
       );
 
       final result = await service.fetchCurrent(
@@ -49,7 +49,7 @@ void main() {
     });
 
     test('asks for the fields the screens render', () async {
-      final api = FakeApiService.respondingWith(_payload);
+      final api = FakeApiClient.respondingWith(_payload);
       final service = OpenMeteoWeatherService(api: api);
 
       await service.fetchCurrent(latitude: -23.55, longitude: -46.63);
@@ -70,7 +70,7 @@ void main() {
 
     test('reports a payload missing fields as a bad response', () async {
       final service = OpenMeteoWeatherService(
-        api: FakeApiService.respondingWith('{"current": {}, "daily": {}}'),
+        api: FakeApiClient.respondingWith('{"current": {}, "daily": {}}'),
       );
 
       final result = await service.fetchCurrent(latitude: 0, longitude: 0);
@@ -85,7 +85,7 @@ void main() {
           '"daily":{"temperature_2m_max":[],"temperature_2m_min":[],'
           '"uv_index_max":[]}}';
       final service = OpenMeteoWeatherService(
-        api: FakeApiService.respondingWith(body),
+        api: FakeApiClient.respondingWith(body),
       );
 
       final result = await service.fetchCurrent(latitude: 0, longitude: 0);
@@ -102,7 +102,7 @@ void main() {
 
       for (final entry in expected.entries) {
         final service = OpenMeteoWeatherService(
-          api: FakeApiService.failingWith(entry.key),
+          api: FakeApiClient.failingWith(entry.key),
         );
 
         final result = await service.fetchCurrent(latitude: 0, longitude: 0);

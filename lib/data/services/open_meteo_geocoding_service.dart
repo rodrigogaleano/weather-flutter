@@ -1,4 +1,4 @@
-import 'package:weather_flutter/data/api/api_service.dart';
+import 'package:weather_flutter/data/api/api_client.dart';
 import 'package:weather_flutter/data/services/failure_mapping.dart';
 import 'package:weather_flutter/data/services/geocoding_service.dart';
 import 'package:weather_flutter/domain/models/location.dart';
@@ -6,14 +6,13 @@ import 'package:weather_flutter/domain/weather/weather_failure.dart';
 import 'package:weather_flutter/utils/json.dart';
 import 'package:weather_flutter/utils/result.dart';
 
-const geocodingBaseUrl = 'https://geocoding-api.open-meteo.com/v1';
 const _path = '/search';
 const _resultCount = 10;
 
 class OpenMeteoGeocodingService implements GeocodingService {
   OpenMeteoGeocodingService({required this.api});
 
-  final ApiService api;
+  final ApiClient api;
 
   @override
   Future<Result<List<Location>, WeatherFailure>> search(
@@ -21,6 +20,7 @@ class OpenMeteoGeocodingService implements GeocodingService {
     String language = 'en',
   }) async {
     final result = await api.get<List<Location>>(
+      OpenMeteoHost.geocoding,
       _path,
       parse: _toLocations,
       queryParameters: {

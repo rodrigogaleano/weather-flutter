@@ -6,40 +6,42 @@ import 'package:weather_flutter/utils/result.dart';
 
 const _timeout = Duration(seconds: 10);
 
-class ApiService {
-  ApiService(this._dio);
+enum OpenMeteoHost {
+  forecast('https://api.open-meteo.com/v1'),
+  geocoding('https://geocoding-api.open-meteo.com/v1');
 
-  ApiService.baseUrl(String baseUrl)
+  const OpenMeteoHost(this.baseUrl);
+
+  final String baseUrl;
+}
+
+class ApiClient {
+  ApiClient()
     : _dio = Dio(
-        BaseOptions(
-          baseUrl: baseUrl,
-          connectTimeout: _timeout,
-          receiveTimeout: _timeout,
-        ),
+        BaseOptions(connectTimeout: _timeout, receiveTimeout: _timeout),
       ) {
     if (kDebugMode) {
       _dio.interceptors.add(
-        PrettyDioLogger(
-          requestHeader: true,
-          requestBody: true,
-          compact: false,
-        ),
+        PrettyDioLogger(requestHeader: true, requestBody: true, compact: false),
       );
     }
   }
+
+  ApiClient.withDio(this._dio);
 
   final Dio _dio;
 
   /// [parse] runs here so a malformed payload lands in the same failure
   /// classification as a dropped connection, and callers need no try/catch.
   Future<Result<T, ApiFailure>> get<T>(
+    OpenMeteoHost host,
     String path, {
     required T Function(Object? data) parse,
     Map<String, dynamic>? queryParameters,
   }) async {
     try {
       final response = await _dio.get<Object?>(
-        path,
+        '${host.baseUrl}$path',
         queryParameters: queryParameters,
       );
       return Result.ok(parse(response.data));
