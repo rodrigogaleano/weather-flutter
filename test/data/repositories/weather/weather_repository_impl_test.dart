@@ -1,18 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:weather_flutter/data/repositories/weather/weather_repository_remote.dart';
-import 'package:weather_flutter/data/services/geocoding_service.dart';
-import 'package:weather_flutter/data/services/weather_service.dart';
+import 'package:weather_flutter/data/data_sources/weather_remote_data_source.dart';
+import 'package:weather_flutter/data/repositories/weather/weather_repository_impl.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/domain/weather/weather_condition.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
 import 'package:weather_flutter/utils/result.dart';
+
 import '../../../support/result_helpers.dart';
 
-class _MockWeatherService extends Mock implements WeatherService {}
-
-class _MockGeocodingService extends Mock implements GeocodingService {}
+class _MockRemoteDataSource extends Mock implements WeatherRemoteDataSource {}
 
 const _tokyo = Location(
   name: 'Tokyo',
@@ -33,23 +31,18 @@ final _reading = CurrentWeather(
 );
 
 void main() {
-  late _MockWeatherService weatherService;
-  late _MockGeocodingService geocodingService;
-  late WeatherRepositoryRemote repository;
+  late _MockRemoteDataSource remote;
+  late WeatherRepositoryImpl repository;
 
   setUp(() {
-    weatherService = _MockWeatherService();
-    geocodingService = _MockGeocodingService();
-    repository = WeatherRepositoryRemote(
-      weatherService: weatherService,
-      geocodingService: geocodingService,
-    );
+    remote = _MockRemoteDataSource();
+    repository = WeatherRepositoryImpl(remote: remote);
   });
 
   group('currentWeather', () {
     test('forwards the location coordinates', () async {
       when(
-        () => weatherService.fetchCurrent(
+        () => remote.fetchCurrent(
           latitude: any(named: 'latitude'),
           longitude: any(named: 'longitude'),
         ),
@@ -59,16 +52,13 @@ void main() {
 
       expect(okValue(result), _reading);
       verify(
-        () => weatherService.fetchCurrent(
-          latitude: 35.6895,
-          longitude: 139.69171,
-        ),
+        () => remote.fetchCurrent(latitude: 35.6895, longitude: 139.69171),
       ).called(1);
     });
 
     test('passes the failure through untouched', () async {
       when(
-        () => weatherService.fetchCurrent(
+        () => remote.fetchCurrent(
           latitude: any(named: 'latitude'),
           longitude: any(named: 'longitude'),
         ),
@@ -83,23 +73,23 @@ void main() {
   group('searchLocations', () {
     test('forwards the query and language', () async {
       when(
-        () => geocodingService.search(any(), language: any(named: 'language')),
+        () => remote.search(any(), language: any(named: 'language')),
       ).thenAnswer((_) async => const Result.ok([_tokyo]));
 
       final result = await repository.searchLocations('Tok', language: 'pt');
 
       expect(okValue(result), [_tokyo]);
-      verify(() => geocodingService.search('Tok', language: 'pt')).called(1);
+      verify(() => remote.search('Tok', language: 'pt')).called(1);
     });
 
     test('defaults the language to english', () async {
       when(
-        () => geocodingService.search(any(), language: any(named: 'language')),
+        () => remote.search(any(), language: any(named: 'language')),
       ).thenAnswer((_) async => const Result.ok([]));
 
       await repository.searchLocations('Tok');
 
-      verify(() => geocodingService.search('Tok', language: 'en')).called(1);
+      verify(() => remote.search('Tok', language: 'en')).called(1);
     });
   });
 }
