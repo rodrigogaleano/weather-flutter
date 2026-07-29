@@ -1,0 +1,95 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:weather_flutter/data/data_sources/weather_remote_data_source.dart';
+import 'package:weather_flutter/data/repositories/weather/weather_repository_impl.dart';
+import 'package:weather_flutter/domain/models/current_weather.dart';
+import 'package:weather_flutter/domain/models/location.dart';
+import 'package:weather_flutter/domain/weather/weather_condition.dart';
+import 'package:weather_flutter/domain/weather/weather_failure.dart';
+import 'package:weather_flutter/utils/result.dart';
+
+import '../../../support/result_helpers.dart';
+
+class _MockRemoteDataSource extends Mock implements WeatherRemoteDataSource {}
+
+const _tokyo = Location(
+  name: 'Tokyo',
+  latitude: 35.6895,
+  longitude: 139.69171,
+  country: 'Japan',
+);
+
+final _reading = CurrentWeather(
+  temperature: 24,
+  condition: WeatherCondition.clearSky,
+  minTemperature: 19,
+  maxTemperature: 27,
+  humidity: 62,
+  windSpeed: 12,
+  uvIndex: 5,
+  observedAt: DateTime(2026, 7, 26, 9, 32),
+);
+
+void main() {
+  late _MockRemoteDataSource remote;
+  late WeatherRepositoryImpl repository;
+
+  setUp(() {
+    remote = _MockRemoteDataSource();
+    repository = WeatherRepositoryImpl(remote: remote);
+  });
+
+  group('currentWeather', () {
+    test('forwards the location coordinates', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => Result.ok(_reading));
+
+      final result = await repository.currentWeather(_tokyo);
+
+      expect(okValue(result), _reading);
+      verify(
+        () => remote.fetchCurrent(latitude: 35.6895, longitude: 139.69171),
+      ).called(1);
+    });
+
+    test('passes the failure through untouched', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => const Result.error(WeatherFailure.network));
+
+      final result = await repository.currentWeather(_tokyo);
+
+      expect(errorFailure(result), WeatherFailure.network);
+    });
+  });
+
+  group('searchLocations', () {
+    test('forwards the query and language', () async {
+      when(
+        () => remote.search(any(), language: any(named: 'language')),
+      ).thenAnswer((_) async => const Result.ok([_tokyo]));
+
+      final result = await repository.searchLocations('Tok', language: 'pt');
+
+      expect(okValue(result), [_tokyo]);
+      verify(() => remote.search('Tok', language: 'pt')).called(1);
+    });
+
+    test('defaults the language to english', () async {
+      when(
+        () => remote.search(any(), language: any(named: 'language')),
+      ).thenAnswer((_) async => const Result.ok([]));
+
+      await repository.searchLocations('Tok');
+
+      verify(() => remote.search('Tok', language: 'en')).called(1);
+    });
+  });
+}

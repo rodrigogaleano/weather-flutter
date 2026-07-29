@@ -1,0 +1,30 @@
+import 'package:weather_flutter/data/data_sources/weather_remote_data_source.dart';
+import 'package:weather_flutter/data/repositories/weather/weather_repository.dart';
+import 'package:weather_flutter/domain/models/current_weather.dart';
+import 'package:weather_flutter/domain/models/location.dart';
+import 'package:weather_flutter/domain/weather/weather_failure.dart';
+import 'package:weather_flutter/utils/result.dart';
+
+class WeatherRepositoryImpl implements WeatherRepository {
+  WeatherRepositoryImpl({required this.remote});
+
+  final WeatherRemoteDataSource remote;
+
+  @override
+  Future<Result<CurrentWeather, WeatherFailure>> currentWeather(
+    Location location,
+  ) {
+    return remote.fetchCurrent(
+      latitude: location.latitude,
+      longitude: location.longitude,
+    );
+  }
+
+  @override
+  Future<Result<List<Location>, WeatherFailure>> searchLocations(
+    String query, {
+    String language = 'en',
+  }) {
+    return remote.search(query, language: language);
+  }
+}
