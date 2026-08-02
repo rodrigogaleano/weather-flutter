@@ -91,6 +91,10 @@ class _Sections extends StatelessWidget {
         RGSectionHeader(l10n.settingsAppearance),
         _Control(
           desktop: desktop,
+          // Spans the full content width so the toggle lands on the same
+          // vertical as the section hairlines; the selects read as form
+          // fields and stay capped.
+          capWidth: false,
           child: RGSwitch(
             // Reads the effective brightness so the switch is right whether
             // the stored mode is system, light, or dark.
@@ -144,10 +148,15 @@ class _Sections extends StatelessWidget {
 }
 
 class _Control extends StatelessWidget {
-  const _Control({required this.desktop, required this.child});
+  const _Control({
+    required this.desktop,
+    required this.child,
+    this.capWidth = true,
+  });
 
   final bool desktop;
   final Widget child;
+  final bool capWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +165,7 @@ class _Control extends StatelessWidget {
       child: child,
     );
 
-    if (!desktop) return padded;
+    if (!desktop || !capWidth) return padded;
 
     return Align(
       alignment: Alignment.centerLeft,

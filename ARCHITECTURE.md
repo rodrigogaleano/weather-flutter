@@ -136,6 +136,11 @@ truth for components. Where they conflict, these are the resolutions:
    state. Little is lost: the `RGSelect` panel already renders the selected row
    bold with a trailing check, so the mockup's treatment moved inside the
    dropdown rather than disappearing.
+5. **The desktop dark mode switch spans the full content width**, though the
+   mockup caps it at 360px like the choice rows. That cap existed to give the
+   open lists a nested rhythm under the wider section rule; with the lists gone
+   it only left the toggle floating mid-row. The selects keep the cap and read
+   as form fields.
 
 ## Testing
 
