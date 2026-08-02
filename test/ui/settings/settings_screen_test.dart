@@ -11,7 +11,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
 }
 
 Future<void> _openSettings(WidgetTester tester) async {
-  await tester.tap(find.text('Settings'));
+  await tester.tap(find.byTooltip('Settings'));
   await tester.pumpAndSettle();
 }
 
@@ -38,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RGSwitch), findsNothing);
-    expect(find.text('Weather'), findsOneWidget);
+    expect(find.text('Locations'), findsOneWidget);
   });
 
   testWidgets('toggling dark mode repaints the app without leaving the '
