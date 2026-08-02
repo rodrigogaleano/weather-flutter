@@ -8,6 +8,10 @@
   "@back": {
     "description": "Tooltip and accessible label of the back arrow in the mobile top bar."
   },
+  "locationsTitle": "Locations",
+  "@locationsTitle": {
+    "description": "Title of the saved locations screen, and its label in the desktop sidebar."
+  },
   "settingsTitle": "Settings",
   "@settingsTitle": {
     "description": "Title of the settings screen, and the tooltip of the control that opens it."
@@ -38,7 +42,7 @@
   },
   "settingsVersion": "v{version}",
   "@settingsVersion": {
-    "description": "Footnote at the bottom of the mobile settings screen.",
+    "description": "Footnote at the bottom of the mobile settings screen and of the desktop sidebar.",
     "placeholders": {
       "version": {
         "type": "String"

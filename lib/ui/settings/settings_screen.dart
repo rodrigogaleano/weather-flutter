@@ -9,9 +9,7 @@ import 'package:weather_flutter/ui/core/breakpoints.dart';
 import 'package:weather_flutter/ui/settings/settings_cubit.dart';
 import 'package:weather_flutter/ui/settings/widgets/settings_top_bar.dart';
 
-const double _desktopContentWidth = 720;
 const double _desktopControlWidth = 360;
-const double _desktopPaddingY = 72;
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -41,33 +39,17 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!desktop) {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          RGSpacing.lg,
-          RGSpacing.sm,
-          RGSpacing.lg,
-          0,
-        ),
-        child: _Sections(desktop: desktop),
-      );
-    }
-
-    // Center only constrains the width here: inside a scroll view its height
-    // shrink-wraps, so the content still starts at the top of the viewport.
+    // On wide layouts the width cap and the page padding come from AppShell.
     return SingleChildScrollView(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _desktopContentWidth),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: RGSpacing.xxl,
-              vertical: _desktopPaddingY,
+      padding: desktop
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(
+              RGSpacing.lg,
+              RGSpacing.sm,
+              RGSpacing.lg,
+              0,
             ),
-            child: _Sections(desktop: desktop),
-          ),
-        ),
-      ),
+      child: _Sections(desktop: desktop),
     );
   }
 }

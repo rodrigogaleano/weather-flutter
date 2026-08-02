@@ -2,6 +2,7 @@
   "@@locale": "es",
   "appTitle": "Weather",
   "back": "Atrás",
+  "locationsTitle": "Ubicaciones",
   "settingsTitle": "Ajustes",
   "settingsAppearance": "Apariencia",
   "settingsDarkMode": "Modo oscuro",

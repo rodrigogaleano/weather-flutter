@@ -36,7 +36,7 @@ lib/
     repositories/  app-facing repositories, grouped by feature
   domain/          models and failure vocabularies
   ui/
-    core/          shared helpers (app scaffold, formatters)
+    core/          shared helpers (app shell, breakpoint, formatters)
     <feature>/     one folder per feature (see below)
   l10n/            ARB files + generated localizations
   utils/           Result
@@ -77,7 +77,20 @@ layout.
   as a child of `/` so navigating to it builds a two-page stack and the back
   arrow pops. The `GoRouter` is a field of `_WeatherAppState`, never rebuilt:
   `MaterialApp` rebuilds on every settings change, and a fresh router would
-  reset the navigation stack.
+  reset the navigation stack. Every route sits under a single `ShellRoute` that
+  wraps them in `AppShell` — a shell rather than a wrapper inside each screen,
+  so the sidebar lives outside the nested `Navigator` and stays put while pages
+  animate. The transition itself follows the layout: `NoTransitionPage` on wide
+  layouts, where the sidebar swaps the content in place, and `MaterialPage` on
+  narrow ones, where the same navigation really is a push.
+- **Responsive shell** (`ui/core/app_shell.dart`): at or above 1280 the shell
+  draws `RGSidebar` and caps the page at `maxWidth: 720` with 48/72 padding, so
+  no screen repeats those numbers. Below it the shell is a pass-through: the
+  mobile top bar differs per screen — a wordmark plus actions on the list, a
+  back arrow on settings — so each screen owns its own under `widgets/`. The
+  breakpoint reads `MediaQuery.sizeOf`, not a `LayoutBuilder`: inside the
+  content column a `LayoutBuilder` measures the viewport minus the 240px
+  sidebar and would flip the screen back to the mobile layout.
 - **Localization**: `gen_l10n` + ARB (`en`, `pt`, `es`, `de`). No user-facing
   string is hardcoded. The one exception is the language endonyms, which live
   on `AppLanguage` rather than in the ARB files: they are identical in every
@@ -141,6 +154,9 @@ truth for components. Where they conflict, these are the resolutions:
    open lists a nested rhythm under the wider section rule; with the lists gone
    it only left the toggle floating mid-row. The selects keep the cap and read
    as form fields.
+6. **The mobile top bar carries a settings icon** the mockup does not have. Its
+   list screen offers only a search icon, and no other mobile screen reaches
+   settings, so the mockup leaves the screen unreachable on narrow layouts.
 
 ## Testing
 
