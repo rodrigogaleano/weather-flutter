@@ -23,6 +23,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(tokyo);
+    registerFallbackValue(tokyo.coordinates);
   });
 
   setUp(() {
@@ -33,7 +34,7 @@ void main() {
   });
 
   void stubWeather(Location location, CurrentWeather reading) {
-    when(() => weather.currentWeather(location)).thenAnswer(
+    when(() => weather.currentWeather(location.coordinates)).thenAnswer(
       (_) async => Result<CurrentWeather, WeatherFailure>.ok(reading),
     );
   }
@@ -79,7 +80,7 @@ void main() {
       setUp: () {
         when(() => locations.saved).thenReturn([tokyo, delhi]);
         stubWeather(tokyo, weatherAt(24));
-        when(() => weather.currentWeather(delhi)).thenAnswer(
+        when(() => weather.currentWeather(delhi.coordinates)).thenAnswer(
           (_) async => const Result<CurrentWeather, WeatherFailure>.error(
             WeatherFailure.network,
           ),
@@ -125,7 +126,9 @@ void main() {
       setUp: () {
         when(() => locations.saved).thenReturn([tokyo]);
         var attempt = 0;
-        when(() => weather.currentWeather(tokyo)).thenAnswer((_) async {
+        when(() => weather.currentWeather(tokyo.coordinates)).thenAnswer((
+          _,
+        ) async {
           attempt++;
           return attempt == 1
               ? const Result<CurrentWeather, WeatherFailure>.error(

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/utils/json.dart';
 
 class Location extends Equatable {
@@ -31,6 +32,9 @@ class Location extends Equatable {
   final String? region;
 
   final String? country;
+
+  Coordinates get coordinates =>
+      Coordinates(latitude: latitude, longitude: longitude);
 
   Map<String, dynamic> toJson() => {
     'name': name,

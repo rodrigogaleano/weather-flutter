@@ -38,7 +38,7 @@ Future<void> _pumpWith(WidgetTester tester, List<Location> saved) async {
 }
 
 void main() {
-  setUpAll(() => registerFallbackValue(tokyo));
+  setUpAll(() => registerFallbackValue(tokyo.coordinates));
 
   tearDown(() async {
     await getIt.reset();

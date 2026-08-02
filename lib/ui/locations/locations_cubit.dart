@@ -22,7 +22,9 @@ class LocationsCubit extends Cubit<LocationsState> {
       return;
     }
 
-    final results = await Future.wait(saved.map(weather.currentWeather));
+    final results = await Future.wait(
+      saved.map((location) => weather.currentWeather(location.coordinates)),
+    );
 
     // One failed reading fails the load: they share a network, so a partial
     // list would be a state the design never draws.
