@@ -48,6 +48,29 @@
   "@locationsRetry": {
     "description": "Button that retries loading the saved locations."
   },
+  "locationsDelete": "Delete",
+  "@locationsDelete": {
+    "description": "Label on the swipe-to-delete background of a saved location row. Uppercased on render."
+  },
+  "locationsDeleteTitle": "Remove location",
+  "@locationsDeleteTitle": {
+    "description": "Title of the dialog that confirms deleting a saved location."
+  },
+  "locationsDeleteMessage": "{name} will be removed from your list.",
+  "@locationsDeleteMessage": {
+    "description": "Body of the delete confirmation dialog.",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "locationsDeleteConfirm": "Remove",
+  "@locationsDeleteConfirm": {
+    "description": "Destructive button of the delete confirmation dialog."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Dismisses a dialog without acting."
+  },
   "conditionClearSky": "Clear sky",
   "@conditionClearSky": {
     "description": "Weather condition, from the WMO code the forecast returns."

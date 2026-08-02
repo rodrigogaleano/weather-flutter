@@ -8,7 +8,7 @@ import 'package:weather_flutter/l10n/generated/app_localizations.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
 import 'package:weather_flutter/ui/locations/locations_cubit.dart';
 import 'package:weather_flutter/ui/locations/locations_state.dart';
-import 'package:weather_flutter/ui/locations/widgets/location_row.dart';
+import 'package:weather_flutter/ui/locations/widgets/dismissible_location_row.dart';
 import 'package:weather_flutter/ui/locations/widgets/locations_top_bar.dart';
 
 class LocationsScreen extends StatelessWidget {
@@ -92,7 +92,7 @@ class _List extends StatelessWidget {
           const SizedBox(height: RGSpacing.lg),
         ],
         for (final entry in state.locations)
-          LocationRow(key: ValueKey(entry.location), entry: entry),
+          DismissibleLocationRow(key: ValueKey(entry.location), entry: entry),
       ],
     );
   }
