@@ -67,7 +67,9 @@ class _Body extends StatelessWidget {
           return _List(state: state, desktop: desktop);
         }
         if (state.isEmpty) {
-          return const _Empty();
+          return state.permissionDenied
+              ? const _PermissionDenied()
+              : const _Empty();
         }
         return const SizedBox.shrink();
       },
@@ -115,6 +117,26 @@ class _Empty extends StatelessWidget {
       child: RGEmptyState(
         title: l10n.locationsEmptyTitle,
         message: l10n.locationsEmptyMessage,
+      ),
+    );
+  }
+}
+
+/// The mockup pairs this with a "Search a city" button, which is held back
+/// until the search screen exists to receive it.
+class _PermissionDenied extends StatelessWidget {
+  const _PermissionDenied();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Center(
+      child: RGEmptyState(
+        overline: l10n.locationsPermissionOverline,
+        title: l10n.locationsPermissionTitle,
+        message: l10n.locationsPermissionMessage,
+        footnote: l10n.locationsPermissionFootnote,
       ),
     );
   }

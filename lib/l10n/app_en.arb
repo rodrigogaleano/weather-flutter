@@ -40,6 +40,22 @@
   "@locationsEmptyMessage": {
     "description": "Body copy under the empty list title."
   },
+  "locationsPermissionOverline": "Location access",
+  "@locationsPermissionOverline": {
+    "description": "Label above the title of the permission denied state."
+  },
+  "locationsPermissionTitle": "Permission denied",
+  "@locationsPermissionTitle": {
+    "description": "Shown instead of the empty state when location access was refused and nothing is saved."
+  },
+  "locationsPermissionMessage": "Weather can't read your location. You can still follow any place in the world by searching for it.",
+  "@locationsPermissionMessage": {
+    "description": "Body of the permission denied state."
+  },
+  "locationsPermissionFootnote": "Enable location access in Settings to see your current position automatically.",
+  "@locationsPermissionFootnote": {
+    "description": "Closing line of the permission denied state, pointing at the system settings."
+  },
   "locationsErrorTitle": "Couldn't load the weather",
   "@locationsErrorTitle": {
     "description": "Shown when the readings for the saved locations could not be fetched."
