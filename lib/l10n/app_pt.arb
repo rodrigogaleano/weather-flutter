@@ -1,4 +1,13 @@
 {
   "@@locale": "pt",
-  "appTitle": "Weather"
+  "appTitle": "Weather",
+  "back": "Voltar",
+  "settingsTitle": "Configurações",
+  "settingsAppearance": "Aparência",
+  "settingsDarkMode": "Modo escuro",
+  "settingsUnits": "Unidades",
+  "settingsUnitCelsius": "Celsius (°C)",
+  "settingsUnitFahrenheit": "Fahrenheit (°F)",
+  "settingsLanguage": "Idioma",
+  "settingsVersion": "v{version}"
 }

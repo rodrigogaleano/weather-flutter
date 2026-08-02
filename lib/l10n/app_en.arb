@@ -3,5 +3,46 @@
   "appTitle": "Weather",
   "@appTitle": {
     "description": "The product name. Shown as the window title and as the wordmark in the mobile top bar; kept untranslated across locales."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Tooltip and accessible label of the back arrow in the mobile top bar."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen, and the tooltip of the control that opens it."
+  },
+  "settingsAppearance": "Appearance",
+  "@settingsAppearance": {
+    "description": "Section header above the dark mode switch. Uppercased on render."
+  },
+  "settingsDarkMode": "Dark mode",
+  "@settingsDarkMode": {
+    "description": "Label of the switch that pins the light or the dark theme."
+  },
+  "settingsUnits": "Units",
+  "@settingsUnits": {
+    "description": "Section header above the temperature unit picker. Uppercased on render."
+  },
+  "settingsUnitCelsius": "Celsius (°C)",
+  "@settingsUnitCelsius": {
+    "description": "Temperature unit option. The °C symbol stays as is in every locale."
+  },
+  "settingsUnitFahrenheit": "Fahrenheit (°F)",
+  "@settingsUnitFahrenheit": {
+    "description": "Temperature unit option. The °F symbol stays as is in every locale."
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Section header above the language picker. Uppercased on render. The options themselves are endonyms and are not translated."
+  },
+  "settingsVersion": "v{version}",
+  "@settingsVersion": {
+    "description": "Footnote at the bottom of the mobile settings screen.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   }
 }

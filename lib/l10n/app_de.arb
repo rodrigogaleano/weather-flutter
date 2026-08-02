@@ -1,4 +1,13 @@
 {
   "@@locale": "de",
-  "appTitle": "Weather"
+  "appTitle": "Weather",
+  "back": "Zurück",
+  "settingsTitle": "Einstellungen",
+  "settingsAppearance": "Darstellung",
+  "settingsDarkMode": "Dunkelmodus",
+  "settingsUnits": "Einheiten",
+  "settingsUnitCelsius": "Celsius (°C)",
+  "settingsUnitFahrenheit": "Fahrenheit (°F)",
+  "settingsLanguage": "Sprache",
+  "settingsVersion": "v{version}"
 }
