@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:rg_design_system/rg_design_system.dart';
+import 'package:weather_flutter/config/dependencies.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await configureDependencies();
   runApp(const WeatherApp());
 }
 
