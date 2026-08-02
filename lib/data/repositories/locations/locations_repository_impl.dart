@@ -1,14 +1,23 @@
+import 'package:weather_flutter/data/data_sources/geolocation_data_source.dart';
 import 'package:weather_flutter/data/data_sources/locations_local_data_source.dart';
 import 'package:weather_flutter/data/repositories/locations/locations_repository.dart';
+import 'package:weather_flutter/domain/location/location_failure.dart';
+import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/location.dart';
+import 'package:weather_flutter/utils/result.dart';
 
 class LocationsRepositoryImpl implements LocationsRepository {
-  LocationsRepositoryImpl({required this.local});
+  LocationsRepositoryImpl({required this.local, required this.geolocation});
 
   final LocationsLocalDataSource local;
+  final GeolocationDataSource geolocation;
 
   @override
   List<Location> get saved => local.readSaved();
+
+  @override
+  Future<Result<Coordinates, LocationFailure>> currentPosition() =>
+      geolocation.currentPosition();
 
   @override
   Future<void> save(Location location) async {

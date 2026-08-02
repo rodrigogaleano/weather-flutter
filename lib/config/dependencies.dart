@@ -1,6 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:weather_flutter/data/api/api_client.dart';
+import 'package:weather_flutter/data/data_sources/geolocation_data_source.dart';
+import 'package:weather_flutter/data/data_sources/geolocator_data_source.dart';
 import 'package:weather_flutter/data/data_sources/locations_local_data_source.dart';
 import 'package:weather_flutter/data/data_sources/open_meteo_remote_data_source.dart';
 import 'package:weather_flutter/data/data_sources/settings_local_data_source.dart';
@@ -40,8 +42,9 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<LocationsLocalDataSource>(
       () => SharedPreferencesLocalDataSource(preferences: getIt()),
     )
+    ..registerLazySingleton<GeolocationDataSource>(GeolocatorDataSource.new)
     ..registerLazySingleton<LocationsRepository>(
-      () => LocationsRepositoryImpl(local: getIt()),
+      () => LocationsRepositoryImpl(local: getIt(), geolocation: getIt()),
     )
     ..registerFactory<SettingsCubit>(() => SettingsCubit(repository: getIt()))
     ..registerFactory<LocationsCubit>(

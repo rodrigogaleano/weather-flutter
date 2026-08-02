@@ -1,18 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:weather_flutter/data/data_sources/geolocation_data_source.dart';
 import 'package:weather_flutter/data/data_sources/shared_preferences_local_data_source.dart';
 import 'package:weather_flutter/data/repositories/locations/locations_repository_impl.dart';
 import 'package:weather_flutter/domain/models/location.dart';
 
 import '../../../support/weather_fixtures.dart';
 
-Future<LocationsRepositoryImpl> _repositoryWith(Object? stored) async {
+class _MockGeolocationDataSource extends Mock
+    implements GeolocationDataSource {}
+
+Future<LocationsRepositoryImpl> _repositoryWith(
+  Object? stored, {
+  GeolocationDataSource? geolocation,
+}) async {
   SharedPreferences.setMockInitialValues(
     stored == null ? {} : {'flutter.locations.saved': stored},
   );
   final preferences = await SharedPreferences.getInstance();
   return LocationsRepositoryImpl(
     local: SharedPreferencesLocalDataSource(preferences: preferences),
+    geolocation: geolocation ?? _MockGeolocationDataSource(),
   );
 }
 
