@@ -76,6 +76,14 @@ class LocationsCubit extends Cubit<LocationsState> {
     );
   }
 
+  /// Reloads whatever the request produced. When it left for the system
+  /// settings the answer is still pending, and the screen's `OnResume` runs
+  /// this again on the way back.
+  Future<void> requestAccess() async {
+    await locations.requestLocationAccess();
+    await load();
+  }
+
   /// Drops the row without refetching the survivors: their readings did not
   /// change because a neighbour left.
   Future<void> remove(Location location) async {

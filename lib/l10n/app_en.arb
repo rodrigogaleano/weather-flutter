@@ -52,6 +52,10 @@
   "@locationsPermissionMessage": {
     "description": "Body of the permission denied state."
   },
+  "locationsAllow": "Allow location",
+  "@locationsAllow": {
+    "description": "Action of the permission denied state: asks again, or opens the system settings when the platform will not ask."
+  },
   "locationsPermissionFootnote": "Enable location access in Settings to see your current position automatically.",
   "@locationsPermissionFootnote": {
     "description": "Closing line of the permission denied state, pointing at the system settings."

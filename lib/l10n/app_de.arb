@@ -11,6 +11,7 @@
   "locationsPermissionOverline": "Standortzugriff",
   "locationsPermissionTitle": "Zugriff verweigert",
   "locationsPermissionMessage": "Weather kann deinen Standort nicht lesen. Du kannst trotzdem jeden Ort der Welt über die Suche verfolgen.",
+  "locationsAllow": "Standort erlauben",
   "locationsPermissionFootnote": "Aktiviere den Standortzugriff in den Einstellungen, um deine aktuelle Position automatisch zu sehen.",
   "locationsErrorTitle": "Wetter konnte nicht geladen werden",
   "locationsErrorMessage": "Prüfe deine Verbindung und versuche es erneut.",

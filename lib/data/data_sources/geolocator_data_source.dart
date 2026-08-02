@@ -1,5 +1,6 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:weather_flutter/data/data_sources/geolocation_data_source.dart';
+import 'package:weather_flutter/domain/location/location_access.dart';
 import 'package:weather_flutter/domain/location/location_failure.dart';
 import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/utils/result.dart';
@@ -15,10 +16,10 @@ class GeolocatorDataSource implements GeolocationDataSource {
 
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
+      // The first load of the list is what raises the system prompt.
       permission = await Geolocator.requestPermission();
     }
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
+    if (_accessOf(permission) == LocationAccess.denied) {
       return const Result.error(LocationFailure.permissionDenied);
     }
 
@@ -39,4 +40,34 @@ class GeolocatorDataSource implements GeolocationDataSource {
       return const Result.error(LocationFailure.unavailable);
     }
   }
+
+  @override
+  Future<LocationAccess> access() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      return LocationAccess.denied;
+    }
+    return _accessOf(await Geolocator.checkPermission());
+  }
+
+  @override
+  Future<void> requestAccess() async {
+    if (_accessOf(await Geolocator.requestPermission()) ==
+        LocationAccess.granted) {
+      return;
+    }
+
+    // The platform is done asking, so the toggle is the only way left.
+    try {
+      await Geolocator.openAppSettings();
+    } on Exception {
+      // The web has no settings page to open, and the prompt above was the
+      // only chance the browser gives.
+    }
+  }
+
+  LocationAccess _accessOf(LocationPermission permission) =>
+      permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever
+      ? LocationAccess.denied
+      : LocationAccess.granted;
 }

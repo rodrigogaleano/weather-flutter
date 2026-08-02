@@ -6,6 +6,7 @@ import 'package:rg_design_system/rg_design_system.dart';
 import 'package:weather_flutter/config/dependencies.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
+import 'package:weather_flutter/ui/core/on_resume.dart';
 import 'package:weather_flutter/ui/locations/locations_cubit.dart';
 import 'package:weather_flutter/ui/locations/locations_state.dart';
 import 'package:weather_flutter/ui/locations/widgets/dismissible_location_row.dart';
@@ -25,22 +26,31 @@ class LocationsScreen extends StatelessWidget {
         unawaited(cubit.load());
         return cubit;
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!desktop) const LocationsTopBar(),
-              Expanded(
-                child: Padding(
-                  // On wide layouts the page padding comes from AppShell.
-                  padding: desktop
-                      ? EdgeInsets.zero
-                      : const EdgeInsets.symmetric(horizontal: RGSpacing.lg),
-                  child: _Body(desktop: desktop),
-                ),
+      child: Builder(
+        builder: (context) => OnResume(
+          // Coming back is both when a permission granted in the system
+          // settings lands and when the readings are stalest.
+          onResume: () => unawaited(context.read<LocationsCubit>().load()),
+          child: Scaffold(
+            body: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!desktop) const LocationsTopBar(),
+                  Expanded(
+                    child: Padding(
+                      // On wide layouts the page padding comes from AppShell.
+                      padding: desktop
+                          ? EdgeInsets.zero
+                          : const EdgeInsets.symmetric(
+                              horizontal: RGSpacing.lg,
+                            ),
+                      child: _Body(desktop: desktop),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -136,6 +146,10 @@ class _PermissionDenied extends StatelessWidget {
         overline: l10n.locationsPermissionOverline,
         title: l10n.locationsPermissionTitle,
         message: l10n.locationsPermissionMessage,
+        action: RGButton.filled(
+          l10n.locationsAllow,
+          onPressed: context.read<LocationsCubit>().requestAccess,
+        ),
         footnote: l10n.locationsPermissionFootnote,
       ),
     );

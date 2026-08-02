@@ -11,6 +11,7 @@
   "locationsPermissionOverline": "Acesso à localização",
   "locationsPermissionTitle": "Permissão negada",
   "locationsPermissionMessage": "O Weather não consegue ler sua localização. Você ainda pode acompanhar qualquer lugar do mundo buscando por ele.",
+  "locationsAllow": "Permitir localização",
   "locationsPermissionFootnote": "Ative o acesso à localização nos Ajustes para ver sua posição atual automaticamente.",
   "locationsErrorTitle": "Não foi possível carregar o clima",
   "locationsErrorMessage": "Verifique sua conexão e tente de novo.",

@@ -1,3 +1,4 @@
+import 'package:weather_flutter/domain/location/location_access.dart';
 import 'package:weather_flutter/domain/location/location_failure.dart';
 import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/location.dart';
@@ -10,6 +11,12 @@ abstract class LocationsRepository {
   List<Location> get saved;
 
   Future<Result<Coordinates, LocationFailure>> currentPosition();
+
+  Future<LocationAccess> locationAccess();
+
+  /// May leave the app for the system settings, so the outcome only shows up
+  /// on the next [locationAccess].
+  Future<void> requestLocationAccess();
 
   /// Idempotent by coordinates, so adding the same place twice is a no-op.
   Future<void> save(Location location);
