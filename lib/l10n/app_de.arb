@@ -2,6 +2,7 @@
   "@@locale": "de",
   "appTitle": "Weather",
   "back": "Zurück",
+  "locationsTitle": "Orte",
   "settingsTitle": "Einstellungen",
   "settingsAppearance": "Darstellung",
   "settingsDarkMode": "Dunkelmodus",
