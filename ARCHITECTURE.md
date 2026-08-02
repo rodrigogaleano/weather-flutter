@@ -80,7 +80,9 @@ layout.
   reset the navigation stack. Every route sits under a single `ShellRoute` that
   wraps them in `AppShell` — a shell rather than a wrapper inside each screen,
   so the sidebar lives outside the nested `Navigator` and stays put while pages
-  animate.
+  animate. The transition itself follows the layout: `NoTransitionPage` on wide
+  layouts, where the sidebar swaps the content in place, and `MaterialPage` on
+  narrow ones, where the same navigation really is a push.
 - **Responsive shell** (`ui/core/app_shell.dart`): at or above 1280 the shell
   draws `RGSidebar` and caps the page at `maxWidth: 720` with 48/72 padding, so
   no screen repeats those numbers. Below it the shell is a pass-through: the
