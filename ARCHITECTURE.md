@@ -21,7 +21,10 @@ flowchart LR
   `Result` — except where the operation has no failure vocabulary, as with
   preferences, which read from a synchronous local cache and return the value
   directly. Data sources wrap one backend and are the only place that knows
-  about it.
+  about it. One repository may span both: `LocationsRepository` serves the
+  saved list from preferences without a `Result` and the device position from
+  the sensor with one, rather than splitting a one-line repository off for the
+  second backend.
 - **Cross-cutting**: `routing/`, `l10n/`, `utils/`.
 
 ## Directory layout
@@ -113,12 +116,19 @@ enum LocationsStatus { initial, loading, success, failure }
 
 class LocationsState extends Equatable {
   final LocationsStatus status;
+  final CurrentWeather? current;
+  final bool permissionDenied;
   final List<LocationWeather> locations;
   final WeatherFailure? failure;
 }
 ```
 
-It gains `permissionDenied` with geolocation and `isOffline` with the cache.
+`permissionDenied` arrived with geolocation, and `isOffline` arrives with the
+cache. A refused permission is not a failure: with places saved the list loads
+without the row on top, and only an empty list turns the flag into a screen.
+`current` is the one field `copyWith` cannot clear, so `load` builds its
+terminal states with the constructor — a permission revoked between two loads
+has to take the row with it.
 A reading that fails takes the whole load with it, so `LocationWeather` holds a
 non-nullable `CurrentWeather`: the saved places share one network, and a
 half-loaded list is a state no screen draws.
@@ -172,6 +182,11 @@ truth for components. Where they conflict, these are the resolutions:
 8. **The load failure borrows the empty state's shape.** The mockup draws no
    error screen at all, so `RGEmptyState` carries the message plus the retry
    button — the only state on this screen that needs an action.
+9. **The device position is titled "My location", not a city name.** The mockup
+   puts "Tokyo" under a `MY LOCATION` overline, but the platform reports a
+   coordinate and Open-Meteo has no reverse geocoder, so a name would cost a
+   second API on an app that speaks one without a key. With the label in the
+   title the overline only repeats it, so the row drops it.
 
 ## Testing
 
