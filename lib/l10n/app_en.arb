@@ -12,6 +12,10 @@
   "@locationsTitle": {
     "description": "Title of the saved locations screen, and its label in the desktop sidebar."
   },
+  "locationsCurrent": "My location",
+  "@locationsCurrent": {
+    "description": "Title of the row for the device position, which has a reading but no place name."
+  },
   "locationsRowSummary": "{condition}  ·  Max {max}  Min {min}",
   "@locationsRowSummary": {
     "description": "Second line of a saved location row: today's condition and range.",

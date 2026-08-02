@@ -3,6 +3,7 @@
   "appTitle": "Weather",
   "back": "Zurück",
   "locationsTitle": "Orte",
+  "locationsCurrent": "Mein Standort",
   "locationsRowSummary": "{condition}  ·  Max {max}  Min {min}",
   "locationsRowUpdated": "Aktualisiert {time}",
   "locationsEmptyTitle": "Noch keine Orte",

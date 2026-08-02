@@ -37,7 +37,7 @@ class DismissibleLocationRow extends StatelessWidget {
           ) ??
           false,
       onDismissed: (_) => cubit.remove(entry.location),
-      child: LocationRow(entry: entry),
+      child: LocationRow(title: entry.location.name, weather: entry.weather),
     );
   }
 }

@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:weather_flutter/config/dependencies.dart';
+import 'package:weather_flutter/data/data_sources/geolocation_data_source.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository.dart';
+import 'package:weather_flutter/domain/location/location_failure.dart';
+import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
@@ -16,9 +19,17 @@ import '../../support/weather_fixtures.dart';
 
 class _MockWeatherRepository extends Mock implements WeatherRepository {}
 
-/// Seeds the store and swaps the network out, then pumps the real app so the
-/// DI bootstrap and the router are exercised like the other widget tests.
-Future<void> _pumpWith(WidgetTester tester, List<Location> saved) async {
+class _MockGeolocationDataSource extends Mock
+    implements GeolocationDataSource {}
+
+/// Seeds the store and swaps the network and the sensor out, then pumps the
+/// real app so the DI bootstrap and the router are exercised like the other
+/// widget tests.
+Future<void> _pumpWith(
+  WidgetTester tester,
+  List<Location> saved, {
+  LocationFailure position = LocationFailure.unavailable,
+}) async {
   SharedPreferences.setMockInitialValues({
     'flutter.locations.saved': jsonEncode([
       for (final location in saved) location.toJson(),
@@ -32,6 +43,13 @@ Future<void> _pumpWith(WidgetTester tester, List<Location> saved) async {
   );
   await getIt.unregister<WeatherRepository>();
   getIt.registerSingleton<WeatherRepository>(weather);
+
+  final geolocation = _MockGeolocationDataSource();
+  when(geolocation.currentPosition).thenAnswer(
+    (_) async => Result<Coordinates, LocationFailure>.error(position),
+  );
+  await getIt.unregister<GeolocationDataSource>();
+  getIt.registerSingleton<GeolocationDataSource>(geolocation);
 
   await tester.pumpWidget(const WeatherApp());
   await tester.pumpAndSettle();

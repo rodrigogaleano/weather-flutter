@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:weather_flutter/data/repositories/locations/locations_repository.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository.dart';
+import 'package:weather_flutter/domain/location/location_failure.dart';
+import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/domain/models/location_weather.dart';
@@ -31,6 +33,13 @@ void main() {
     weather = _MockWeatherRepository();
     when(() => locations.saved).thenReturn(const []);
     when(() => locations.remove(any())).thenAnswer((_) async {});
+    // The neutral outcome: no row on top and no permission screen, so each
+    // test below stays about the saved list.
+    when(locations.currentPosition).thenAnswer(
+      (_) async => const Result<Coordinates, LocationFailure>.error(
+        LocationFailure.unavailable,
+      ),
+    );
   });
 
   void stubWeather(Location location, CurrentWeather reading) {

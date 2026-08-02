@@ -1,8 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weather_flutter/data/repositories/locations/locations_repository.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository.dart';
+import 'package:weather_flutter/domain/location/location_failure.dart';
+import 'package:weather_flutter/domain/models/coordinates.dart';
+import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/domain/models/location_weather.dart';
+import 'package:weather_flutter/domain/weather/weather_failure.dart';
 import 'package:weather_flutter/ui/locations/locations_state.dart';
 import 'package:weather_flutter/utils/result.dart';
 
@@ -17,17 +21,38 @@ class LocationsCubit extends Cubit<LocationsState> {
     emit(state.copyWith(status: LocationsStatus.loading));
 
     final saved = locations.saved;
-    if (saved.isEmpty) {
-      emit(const LocationsState(status: LocationsStatus.success));
-      return;
+    final position = await locations.currentPosition();
+
+    Coordinates? here;
+    var permissionDenied = false;
+    switch (position) {
+      case Ok(:final value):
+        here = value;
+      case Error(:final failure):
+        // An unavailable sensor has no screen of its own: the list loads
+        // without the row on top.
+        permissionDenied = failure == LocationFailure.permissionDenied;
     }
 
+    final currentRequest = here == null ? null : weather.currentWeather(here);
     final results = await Future.wait(
       saved.map((location) => weather.currentWeather(location.coordinates)),
     );
+    final currentResult = await currentRequest;
 
     // One failed reading fails the load: they share a network, so a partial
     // list would be a state the design never draws.
+    CurrentWeather? current;
+    switch (currentResult) {
+      case Ok(:final value):
+        current = value;
+      case Error(:final failure):
+        emit(_failed(failure));
+        return;
+      case null:
+        break;
+    }
+
     final readings = <LocationWeather>[];
     for (var index = 0; index < results.length; index++) {
       switch (results[index]) {
@@ -36,14 +61,19 @@ class LocationsCubit extends Cubit<LocationsState> {
             LocationWeather(location: saved[index], weather: value),
           );
         case Error(:final failure):
-          emit(
-            state.copyWith(status: LocationsStatus.failure, failure: failure),
-          );
+          emit(_failed(failure));
           return;
       }
     }
 
-    emit(state.copyWith(status: LocationsStatus.success, locations: readings));
+    emit(
+      LocationsState(
+        status: LocationsStatus.success,
+        current: current,
+        permissionDenied: permissionDenied,
+        locations: readings,
+      ),
+    );
   }
 
   /// Drops the row without refetching the survivors: their readings did not
@@ -59,4 +89,7 @@ class LocationsCubit extends Cubit<LocationsState> {
       ),
     );
   }
+
+  LocationsState _failed(WeatherFailure failure) =>
+      LocationsState(status: LocationsStatus.failure, failure: failure);
 }

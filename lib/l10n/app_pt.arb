@@ -3,6 +3,7 @@
   "appTitle": "Weather",
   "back": "Voltar",
   "locationsTitle": "Locais",
+  "locationsCurrent": "Minha localização",
   "locationsRowSummary": "{condition}  ·  Máx {max}  Mín {min}",
   "locationsRowUpdated": "Atualizado {time}",
   "locationsEmptyTitle": "Nenhum local ainda",

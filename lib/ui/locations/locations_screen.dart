@@ -9,6 +9,7 @@ import 'package:weather_flutter/ui/core/breakpoints.dart';
 import 'package:weather_flutter/ui/locations/locations_cubit.dart';
 import 'package:weather_flutter/ui/locations/locations_state.dart';
 import 'package:weather_flutter/ui/locations/widgets/dismissible_location_row.dart';
+import 'package:weather_flutter/ui/locations/widgets/location_row.dart';
 import 'package:weather_flutter/ui/locations/widgets/locations_top_bar.dart';
 
 class LocationsScreen extends StatelessWidget {
@@ -62,7 +63,7 @@ class _Body extends StatelessWidget {
         if (state.status == LocationsStatus.failure) {
           return const _LoadFailure();
         }
-        if (state.locations.isNotEmpty) {
+        if (state.current != null || state.locations.isNotEmpty) {
           return _List(state: state, desktop: desktop);
         }
         if (state.isEmpty) {
@@ -83,6 +84,7 @@ class _List extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final current = state.current;
 
     return ListView(
       padding: EdgeInsets.only(top: desktop ? 0 : RGSpacing.lg),
@@ -91,6 +93,10 @@ class _List extends StatelessWidget {
           RGText.h2(l10n.locationsTitle),
           const SizedBox(height: RGSpacing.lg),
         ],
+        // Outside the Dismissible: there is nothing to delete about where the
+        // device is standing.
+        if (current != null)
+          LocationRow(title: l10n.locationsCurrent, weather: current),
         for (final entry in state.locations)
           DismissibleLocationRow(key: ValueKey(entry.location), entry: entry),
       ],
