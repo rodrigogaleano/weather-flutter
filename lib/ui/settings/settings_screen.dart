@@ -41,27 +41,32 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sections = SingleChildScrollView(
-      padding: desktop
-          ? const EdgeInsets.symmetric(
+    if (!desktop) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          RGSpacing.lg,
+          RGSpacing.sm,
+          RGSpacing.lg,
+          0,
+        ),
+        child: _Sections(desktop: desktop),
+      );
+    }
+
+    // Center only constrains the width here: inside a scroll view its height
+    // shrink-wraps, so the content still starts at the top of the viewport.
+    return SingleChildScrollView(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _desktopContentWidth),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
               horizontal: RGSpacing.xxl,
               vertical: _desktopPaddingY,
-            )
-          : const EdgeInsets.fromLTRB(
-              RGSpacing.lg,
-              RGSpacing.sm,
-              RGSpacing.lg,
-              0,
             ),
-      child: _Sections(desktop: desktop),
-    );
-
-    if (!desktop) return sections;
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _desktopContentWidth),
-        child: sections,
+            child: _Sections(desktop: desktop),
+          ),
+        ),
       ),
     );
   }
