@@ -1,0 +1,95 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:weather_flutter/data/data_sources/shared_preferences_local_data_source.dart';
+import 'package:weather_flutter/data/repositories/locations/locations_repository_impl.dart';
+import 'package:weather_flutter/domain/models/location.dart';
+
+import '../../../support/weather_fixtures.dart';
+
+Future<LocationsRepositoryImpl> _repositoryWith(Object? stored) async {
+  SharedPreferences.setMockInitialValues(
+    stored == null ? {} : {'flutter.locations.saved': stored},
+  );
+  final preferences = await SharedPreferences.getInstance();
+  return LocationsRepositoryImpl(
+    local: SharedPreferencesLocalDataSource(preferences: preferences),
+  );
+}
+
+void main() {
+  test('saved is empty before anything is stored', () async {
+    final repository = await _repositoryWith(null);
+
+    expect(repository.saved, isEmpty);
+  });
+
+  test('save round-trips through the store', () async {
+    final repository = await _repositoryWith(null);
+
+    await repository.save(tokyo);
+
+    expect(repository.saved, [tokyo]);
+  });
+
+  test('save keeps the order places were added in', () async {
+    final repository = await _repositoryWith(null);
+
+    await repository.save(tokyo);
+    await repository.save(delhi);
+
+    expect(repository.saved, [tokyo, delhi]);
+  });
+
+  test('save ignores a place already stored at the same coordinates', () async {
+    final repository = await _repositoryWith(null);
+    final renamed = Location(
+      name: 'Tōkyō',
+      latitude: tokyo.latitude,
+      longitude: tokyo.longitude,
+    );
+
+    await repository.save(tokyo);
+    await repository.save(renamed);
+
+    expect(repository.saved, [tokyo]);
+  });
+
+  test('remove drops only the matching place', () async {
+    final repository = await _repositoryWith(null);
+
+    await repository.save(tokyo);
+    await repository.save(delhi);
+    await repository.remove(tokyo);
+
+    expect(repository.saved, [delhi]);
+  });
+
+  test('remove is a no-op for a place that was never saved', () async {
+    final repository = await _repositoryWith(null);
+
+    await repository.save(tokyo);
+    await repository.remove(delhi);
+
+    expect(repository.saved, [tokyo]);
+  });
+
+  test('a malformed store reads as empty rather than throwing', () async {
+    final repository = await _repositoryWith('[{"name":"Tokyo"}]');
+
+    expect(repository.saved, isEmpty);
+  });
+
+  test('a store that is not even JSON reads as empty', () async {
+    final repository = await _repositoryWith('not json');
+
+    expect(repository.saved, isEmpty);
+  });
+
+  test('saving over a malformed store replaces it', () async {
+    final repository = await _repositoryWith('not json');
+
+    await repository.save(tokyo);
+
+    expect(repository.saved, [tokyo]);
+  });
+}
