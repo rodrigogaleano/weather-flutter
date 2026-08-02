@@ -13,6 +13,7 @@ import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
 import 'package:weather_flutter/main.dart';
 import 'package:weather_flutter/ui/locations/widgets/dismissible_location_row.dart';
+import 'package:weather_flutter/ui/locations/widgets/location_row.dart';
 import 'package:weather_flutter/utils/result.dart';
 
 import '../../support/weather_fixtures.dart';
@@ -28,7 +29,9 @@ class _MockGeolocationDataSource extends Mock
 Future<void> _pumpWith(
   WidgetTester tester,
   List<Location> saved, {
-  LocationFailure position = LocationFailure.unavailable,
+  Result<Coordinates, LocationFailure> position = const Result.error(
+    LocationFailure.unavailable,
+  ),
 }) async {
   SharedPreferences.setMockInitialValues({
     'flutter.locations.saved': jsonEncode([
@@ -45,9 +48,7 @@ Future<void> _pumpWith(
   getIt.registerSingleton<WeatherRepository>(weather);
 
   final geolocation = _MockGeolocationDataSource();
-  when(geolocation.currentPosition).thenAnswer(
-    (_) async => Result<Coordinates, LocationFailure>.error(position),
-  );
+  when(geolocation.currentPosition).thenAnswer((_) async => position);
   await getIt.unregister<GeolocationDataSource>();
   getIt.registerSingleton<GeolocationDataSource>(geolocation);
 
@@ -75,6 +76,38 @@ void main() {
 
     expect(find.text('No locations yet'), findsOneWidget);
     expect(find.byType(DismissibleLocationRow), findsNothing);
+  });
+
+  testWidgets('a refused permission replaces the empty state', (tester) async {
+    await _pumpWith(
+      tester,
+      const [],
+      position: const Result.error(LocationFailure.permissionDenied),
+    );
+
+    expect(find.text('Permission denied'), findsOneWidget);
+    expect(find.text('No locations yet'), findsNothing);
+  });
+
+  testWidgets('the device position leads the list, undeletable', (
+    tester,
+  ) async {
+    await _pumpWith(tester, [tokyo], position: const Result.ok(here));
+
+    expect(find.text('My location'), findsOneWidget);
+    expect(find.byType(LocationRow), findsNWidgets(2));
+    expect(find.byType(DismissibleLocationRow), findsOneWidget);
+  });
+
+  testWidgets('a refused permission with rows shows no denial', (tester) async {
+    await _pumpWith(
+      tester,
+      [tokyo],
+      position: const Result.error(LocationFailure.permissionDenied),
+    );
+
+    expect(find.text('Permission denied'), findsNothing);
+    expect(find.byType(DismissibleLocationRow), findsOneWidget);
   });
 
   testWidgets('swiping a row asks before deleting it', (tester) async {
