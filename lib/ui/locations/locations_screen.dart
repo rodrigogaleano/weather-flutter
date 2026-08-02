@@ -1,40 +1,135 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rg_design_system/rg_design_system.dart';
+import 'package:weather_flutter/config/dependencies.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
+import 'package:weather_flutter/ui/locations/locations_cubit.dart';
+import 'package:weather_flutter/ui/locations/locations_state.dart';
+import 'package:weather_flutter/ui/locations/widgets/location_row.dart';
 import 'package:weather_flutter/ui/locations/widgets/locations_top_bar.dart';
 
-/// Placeholder until the saved locations list lands; only the top bar and the
-/// title are real, so the route and its navigation are exercised.
 class LocationsScreen extends StatelessWidget {
   const LocationsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final desktop = isDesktopWidth(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!desktop) const LocationsTopBar(),
-            Expanded(
-              child: Padding(
-                // On wide layouts the page padding comes from AppShell.
-                padding: desktop
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.fromLTRB(
-                        RGSpacing.lg,
-                        RGSpacing.lg,
-                        RGSpacing.lg,
-                        0,
-                      ),
-                child: RGText.h2(l10n.locationsTitle),
+    return BlocProvider(
+      create: (_) {
+        final cubit = getIt<LocationsCubit>();
+        unawaited(cubit.load());
+        return cubit;
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!desktop) const LocationsTopBar(),
+              Expanded(
+                child: Padding(
+                  // On wide layouts the page padding comes from AppShell.
+                  padding: desktop
+                      ? EdgeInsets.zero
+                      : const EdgeInsets.symmetric(horizontal: RGSpacing.lg),
+                  child: _Body(desktop: desktop),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.desktop});
+
+  final bool desktop;
+
+  @override
+  Widget build(BuildContext context) {
+    // No spinner: the design system has none and the mockup draws no loading
+    // state. A refresh keeps the rows it already has, so only the very first
+    // load shows nothing, and only until the first response.
+    return BlocBuilder<LocationsCubit, LocationsState>(
+      builder: (context, state) {
+        if (state.status == LocationsStatus.failure) {
+          return const _LoadFailure();
+        }
+        if (state.locations.isNotEmpty) {
+          return _List(state: state, desktop: desktop);
+        }
+        if (state.isEmpty) {
+          return const _Empty();
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+}
+
+class _List extends StatelessWidget {
+  const _List({required this.state, required this.desktop});
+
+  final LocationsState state;
+  final bool desktop;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return ListView(
+      padding: EdgeInsets.only(top: desktop ? 0 : RGSpacing.lg),
+      children: [
+        if (desktop) ...[
+          RGText.h2(l10n.locationsTitle),
+          const SizedBox(height: RGSpacing.lg),
+        ],
+        for (final entry in state.locations)
+          LocationRow(key: ValueKey(entry.location), entry: entry),
+      ],
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Center(
+      child: RGEmptyState(
+        title: l10n.locationsEmptyTitle,
+        message: l10n.locationsEmptyMessage,
+      ),
+    );
+  }
+}
+
+/// The mockup draws no load failure, so it borrows the empty state's shape and
+/// adds the retry the other states do not need.
+class _LoadFailure extends StatelessWidget {
+  const _LoadFailure();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Center(
+      child: RGEmptyState(
+        title: l10n.locationsErrorTitle,
+        message: l10n.locationsErrorMessage,
+        action: RGButton.filled(
+          l10n.locationsRetry,
+          onPressed: context.read<LocationsCubit>().load,
         ),
       ),
     );

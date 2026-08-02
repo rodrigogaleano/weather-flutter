@@ -4,6 +4,7 @@ import 'package:rg_design_system/rg_design_system.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:weather_flutter/config/dependencies.dart';
 import 'package:weather_flutter/main.dart';
+import 'package:weather_flutter/ui/locations/widgets/locations_top_bar.dart';
 
 Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(const WeatherApp());
@@ -38,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RGSwitch), findsNothing);
-    expect(find.text('Locations'), findsOneWidget);
+    expect(find.byType(LocationsTopBar), findsOneWidget);
   });
 
   testWidgets('toggling dark mode repaints the app without leaving the '

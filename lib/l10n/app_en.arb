@@ -12,6 +12,64 @@
   "@locationsTitle": {
     "description": "Title of the saved locations screen, and its label in the desktop sidebar."
   },
+  "locationsRowSummary": "{condition}  ·  Max {max}  Min {min}",
+  "@locationsRowSummary": {
+    "description": "Second line of a saved location row: today's condition and range.",
+    "placeholders": {
+      "condition": { "type": "String" },
+      "max": { "type": "String" },
+      "min": { "type": "String" }
+    }
+  },
+  "locationsRowUpdated": "Updated {time}",
+  "@locationsRowUpdated": {
+    "description": "Third line of a saved location row, uppercased on render.",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "locationsEmptyTitle": "No locations yet",
+  "@locationsEmptyTitle": {
+    "description": "Shown when nothing has been saved yet."
+  },
+  "locationsEmptyMessage": "Search for a city to see its weather and add it to your list.",
+  "@locationsEmptyMessage": {
+    "description": "Body copy under the empty list title."
+  },
+  "locationsErrorTitle": "Couldn't load the weather",
+  "@locationsErrorTitle": {
+    "description": "Shown when the readings for the saved locations could not be fetched."
+  },
+  "locationsErrorMessage": "Check your connection and try again.",
+  "@locationsErrorMessage": {
+    "description": "Body copy under the load failure title."
+  },
+  "locationsRetry": "Try again",
+  "@locationsRetry": {
+    "description": "Button that retries loading the saved locations."
+  },
+  "conditionClearSky": "Clear sky",
+  "@conditionClearSky": {
+    "description": "Weather condition, from the WMO code the forecast returns."
+  },
+  "conditionMainlyClear": "Mainly clear",
+  "conditionPartlyCloudy": "Partly cloudy",
+  "conditionOvercast": "Overcast",
+  "conditionFog": "Fog",
+  "conditionDrizzle": "Drizzle",
+  "conditionFreezingDrizzle": "Freezing drizzle",
+  "conditionRain": "Rain",
+  "conditionFreezingRain": "Freezing rain",
+  "conditionSnow": "Snow",
+  "conditionSnowGrains": "Snow grains",
+  "conditionRainShowers": "Rain showers",
+  "conditionSnowShowers": "Snow showers",
+  "conditionThunderstorm": "Thunderstorm",
+  "conditionThunderstormWithHail": "Thunderstorm with hail",
+  "conditionUnknown": "Unavailable",
+  "@conditionUnknown": {
+    "description": "Fallback for a WMO code outside the table."
+  },
   "settingsTitle": "Settings",
   "@settingsTitle": {
     "description": "Title of the settings screen, and the tooltip of the control that opens it."
