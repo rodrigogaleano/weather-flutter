@@ -105,16 +105,23 @@ layout.
 
 **Default: one state class per feature, with a `status` enum and `copyWith`.**
 
+`LocationsState` (`ui/locations/locations_state.dart`) is the first feature to
+use it:
+
 ```dart
-enum LocationsStatus { initial, loading, success, failure, permissionDenied }
+enum LocationsStatus { initial, loading, success, failure }
 
 class LocationsState extends Equatable {
   final LocationsStatus status;
   final List<LocationWeather> locations;
   final WeatherFailure? failure;
-  final bool isOffline;
 }
 ```
+
+It gains `permissionDenied` with geolocation and `isOffline` with the cache.
+A reading that fails takes the whole load with it, so `LocationWeather` holds a
+non-nullable `CurrentWeather`: the saved places share one network, and a
+half-loaded list is a state no screen draws.
 
 The driver is offline support: the app shows cached weather *while* it
 revalidates, under an "offline" banner. Modelling each status as its own sealed
@@ -157,6 +164,14 @@ truth for components. Where they conflict, these are the resolutions:
 6. **The mobile top bar carries a settings icon** the mockup does not have. Its
    list screen offers only a search icon, and no other mobile screen reaches
    settings, so the mockup leaves the screen unreachable on narrow layouts.
+7. **A saved location row keeps the mobile shape on both layouts.** The desktop
+   mockup folds "Updated 09:32" into the condition line and drops the `micro`
+   line; the mobile one keeps them apart. `RGListRow` already carries both
+   slots, so one row serves both rather than a widget that reshuffles its own
+   copy by width.
+8. **The load failure borrows the empty state's shape.** The mockup draws no
+   error screen at all, so `RGEmptyState` carries the message plus the retry
+   button — the only state on this screen that needs an action.
 
 ## Testing
 

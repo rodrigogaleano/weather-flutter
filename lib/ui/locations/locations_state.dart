@@ -1,0 +1,36 @@
+import 'package:equatable/equatable.dart';
+import 'package:weather_flutter/domain/models/location_weather.dart';
+import 'package:weather_flutter/domain/weather/weather_failure.dart';
+
+enum LocationsStatus { initial, loading, success, failure }
+
+/// One class with a status, so `copyWith(status: loading)` keeps the rows on
+/// screen while a refresh runs.
+class LocationsState extends Equatable {
+  const LocationsState({
+    this.status = LocationsStatus.initial,
+    this.locations = const [],
+    this.failure,
+  });
+
+  final LocationsStatus status;
+  final List<LocationWeather> locations;
+  final WeatherFailure? failure;
+
+  bool get isEmpty => status == LocationsStatus.success && locations.isEmpty;
+
+  /// [failure] is cleared on every transition that is not a failure, so a stale
+  /// one never leaks into the next render.
+  LocationsState copyWith({
+    LocationsStatus? status,
+    List<LocationWeather>? locations,
+    WeatherFailure? failure,
+  }) => LocationsState(
+    status: status ?? this.status,
+    locations: locations ?? this.locations,
+    failure: status == LocationsStatus.failure ? failure : null,
+  );
+
+  @override
+  List<Object?> get props => [status, locations, failure];
+}
