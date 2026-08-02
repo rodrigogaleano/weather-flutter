@@ -6,7 +6,7 @@ only through repositories. The presentation layer uses the **BLoC pattern**: one
 
 ```mermaid
 flowchart LR
-  View --> Cubit --> Repository --> Service --> API[(Open-Meteo)]
+  View --> Cubit --> Repository --> DataSource --> API[(Open-Meteo)]
   Cubit -. reads .-> Domain
   Repository -. reads .-> Domain
 ```
@@ -18,8 +18,10 @@ flowchart LR
 - **Domain** (`lib/domain/`): backend-agnostic types shared across layers —
   models and the failure enums each feature speaks.
 - **Data** (`lib/data/`): Repositories expose app-facing operations returning
-  `Result`. Services wrap one backend and are the only place that knows about
-  it.
+  `Result` — except where the operation has no failure vocabulary, as with
+  preferences, which read from a synchronous local cache and return the value
+  directly. Data sources wrap one backend and are the only place that knows
+  about it.
 - **Cross-cutting**: `routing/`, `l10n/`, `utils/`.
 
 ## Directory layout
@@ -29,7 +31,8 @@ lib/
   config/          dependency graph (get_it registrations)
   routing/         GoRouter config and route constants
   data/
-    services/      backend wrappers (Open-Meteo, geolocation, preferences)
+    api/           the HTTP client and its failure vocabulary
+    data_sources/  backend wrappers (Open-Meteo, geolocation, preferences)
     repositories/  app-facing repositories, grouped by feature
   domain/          models and failure vocabularies
   ui/
@@ -62,17 +65,28 @@ layout.
   thrown across a layer boundary. The failure type is the feature's own domain
   enum, so a Cubit switches on it without a wrapper exception or a downcast.
 - **Dependency injection**: `get_it`. The object graph is declared once in
-  `config/dependencies.dart`. Services and repositories are
+  `config/dependencies.dart`. Data sources and repositories are
   `registerLazySingleton`; Cubits are `registerFactory`, so each route gets a
   fresh one. `BlocProvider` still creates the Cubit — `create: (_) => getIt<T>()`
   — because it is what calls `close()` when the subtree is disposed.
+  `SharedPreferences` is awaited before `runApp` so every later read is
+  synchronous and the first frame already carries the persisted theme and
+  locale.
 - **Routing**: `go_router`. Paths are constants in `routing/routes.dart`. There
-  is no auth, so no redirect and no `refreshListenable`.
+  is no auth, so no redirect and no `refreshListenable`. `/settings` is declared
+  as a child of `/` so navigating to it builds a two-page stack and the back
+  arrow pops. The `GoRouter` is a field of `_WeatherAppState`, never rebuilt:
+  `MaterialApp` rebuilds on every settings change, and a fresh router would
+  reset the navigation stack.
 - **Localization**: `gen_l10n` + ARB (`en`, `pt`, `es`, `de`). No user-facing
-  string is hardcoded.
+  string is hardcoded. The one exception is the language endonyms, which live
+  on `AppLanguage` rather than in the ARB files: they are identical in every
+  locale by definition, and a translator localizing "Português" would break the
+  picker with nothing to catch it.
 - **Design system**: every visual component comes from the external
   [`rg_design_system`](https://github.com/rodrigogaleano/rg-design-system-flutter)
-  package — `RG*` widgets and tokens.
+  package — `RG*` widgets and tokens. Where the design mockup and the design
+  system disagree, the design system wins; the deviations are listed below.
 
 ## State convention
 
@@ -100,9 +114,42 @@ results, no matches — are genuinely disjoint, and nothing needs to survive the
 transition between them. Where the states share data, the status enum wins;
 where they are disjoint, the sealed hierarchy does.
 
+**Exception: `SettingsState` carries no status.** Preferences hydrate from a
+synchronous cache before the first frame, so there is no loading state that can
+ever be rendered and no failure state that can occur. A status that is `ready`
+in every frame is a field nothing reads.
+
+## Design deviations
+
+The mockup is the source of truth for layout; the design system is the source of
+truth for components. Where they conflict, these are the resolutions:
+
+1. **Empty states** use `RGText.h2` throughout, though the mockup asks for four
+   different title scales. `RGEmptyState` fixes the scale.
+2. **The desktop sidebar** marks the active item with the 6px square of
+   `RGNavItem`, not the mockup's filled pill, so both portfolio apps read the
+   same.
+3. **List row padding** is `RGSpacing.md` everywhere; the mockup's 20px is not
+   on the scale. Hierarchy comes from `RGListRow` vs `RGListRow.secondary`.
+4. **Units and language in Settings** are `RGSelect` dropdowns, not the
+   mockup's open choice lists — the design system has no row with a selected
+   state. Little is lost: the `RGSelect` panel already renders the selected row
+   bold with a trailing check, so the mockup's treatment moved inside the
+   dropdown rather than disappearing.
+5. **The desktop dark mode switch spans the full content width**, though the
+   mockup caps it at 360px like the choice rows. That cap existed to give the
+   open lists a nested rhythm under the wider section rule; with the lists gone
+   it only left the toggle floating mid-row. The selects keep the cap and read
+   as form fields.
+
 ## Testing
 
 Tests mirror `lib/` under `test/`, flat per feature. Coverage targets the
 testable seams: cubits (via `bloc_test`, against fake repositories),
-repositories (against fake services), the WMO condition mapping, temperature
-formatting, and widget behaviour against fake cubits.
+repositories (against fake data sources), the WMO condition mapping,
+temperature formatting, and widget behaviour.
+
+Widget tests are reserved for claims only the tree can prove — that a route
+pops, that `MaterialApp` reacts to a Cubit — and pump the real `WeatherApp` over
+`SharedPreferences.setMockInitialValues`, which exercises the DI bootstrap too.
+Anything a Cubit test can assert belongs in a Cubit test.
