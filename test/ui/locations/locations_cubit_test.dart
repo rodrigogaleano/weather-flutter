@@ -102,6 +102,47 @@ void main() {
     );
 
     blocTest<LocationsCubit, LocationsState>(
+      'one cached row is enough to call the whole list offline',
+      setUp: () {
+        when(() => locations.saved).thenReturn([tokyo, delhi]);
+        stubWeather(tokyo, weatherAt(24));
+        stubWeather(delhi, weatherAt(34), fromCache: true);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      skip: 1,
+      expect: () => [
+        LocationsState(
+          status: LocationsStatus.success,
+          locations: [
+            LocationWeather(location: tokyo, weather: weatherAt(24)),
+            LocationWeather(location: delhi, weather: weatherAt(34)),
+          ],
+          isOffline: true,
+        ),
+      ],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
+      'a cached device reading also turns the flag on',
+      setUp: () {
+        stubPosition(const Result.ok(here));
+        stubWeatherAt(here, weatherAt(18), fromCache: true);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      skip: 1,
+      expect: () => [
+        LocationsState(
+          status: LocationsStatus.success,
+          current: weatherAt(18),
+          currentSpot: here,
+          isOffline: true,
+        ),
+      ],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
       'one unreachable reading fails the whole load',
       setUp: () {
         when(() => locations.saved).thenReturn([tokyo, delhi]);

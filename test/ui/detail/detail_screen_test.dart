@@ -13,6 +13,7 @@ import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/weather_reading.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
 import 'package:weather_flutter/main.dart';
+import 'package:weather_flutter/ui/core/offline_banner.dart';
 import 'package:weather_flutter/ui/detail/widgets/detail_stats.dart';
 import 'package:weather_flutter/ui/locations/widgets/dismissible_location_row.dart';
 import 'package:weather_flutter/utils/result.dart';
@@ -97,6 +98,30 @@ void main() {
 
     expect(find.byType(DetailStats), findsOne);
     expect(find.text('My location'), findsOne);
+  });
+
+  testWidgets('cached readings say so, and stop saying it once fresh', (
+    tester,
+  ) async {
+    final weather = await _pumpApp(tester);
+    when(() => weather.currentWeather(any())).thenAnswer(
+      (_) async => Result<WeatherReading, WeatherFailure>.ok(
+        readingAt(24, fromCache: true),
+      ),
+    );
+
+    await tester.tap(find.text('Tokyo'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OfflineBanner), findsOne);
+
+    when(() => weather.currentWeather(any())).thenAnswer(
+      (_) async => Result<WeatherReading, WeatherFailure>.ok(readingAt(26)),
+    );
+    await tester.fling(find.byType(DetailStats), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OfflineBanner), findsNothing);
   });
 
   testWidgets('pulling down reads the weather again', (tester) async {

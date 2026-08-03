@@ -86,6 +86,41 @@ void main() {
   );
 
   blocTest<DetailCubit, DetailState>(
+    'flags a reading the repository served from the cache',
+    setUp: () => stubWeather(weatherAt(24), fromCache: true),
+    build: build,
+    act: (cubit) => cubit.load(tokyo.coordinates),
+    skip: 1,
+    expect: () => [
+      DetailState(
+        status: DetailStatus.success,
+        location: tokyo,
+        weather: weatherAt(24),
+        isOffline: true,
+      ),
+    ],
+  );
+
+  blocTest<DetailCubit, DetailState>(
+    'drops the flag once a fresh reading lands',
+    setUp: () => stubWeather(weatherAt(24), fromCache: true),
+    build: build,
+    act: (cubit) async {
+      await cubit.load(tokyo.coordinates);
+      stubWeather(weatherAt(26));
+      await cubit.load(tokyo.coordinates);
+    },
+    skip: 3,
+    expect: () => [
+      DetailState(
+        status: DetailStatus.success,
+        location: tokyo,
+        weather: weatherAt(26),
+      ),
+    ],
+  );
+
+  blocTest<DetailCubit, DetailState>(
     'keeps the previous reading on screen while a refresh runs',
     setUp: () => stubWeather(weatherAt(24)),
     build: build,

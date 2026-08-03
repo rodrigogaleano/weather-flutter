@@ -63,12 +63,70 @@ void main() {
       final result = await repository.currentWeather(_tokyo.coordinates);
 
       expect(okValue(result).weather, _reading);
+      expect(okValue(result).fromCache, isFalse);
       verify(
         () => remote.fetchCurrent(latitude: 35.6895, longitude: 139.69171),
       ).called(1);
     });
 
-    test('passes the failure through untouched', () async {
+    test('stores every reading it fetches', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => Result.ok(_reading));
+
+      await repository.currentWeather(_tokyo.coordinates);
+
+      verify(
+        () => cache.writeWeather(_tokyo.coordinates, _reading),
+      ).called(1);
+    });
+
+    test('serves the stored reading when the fetch fails', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => const Result.error(WeatherFailure.network));
+      when(() => cache.readWeather(_tokyo.coordinates)).thenReturn(_reading);
+
+      final result = await repository.currentWeather(_tokyo.coordinates);
+
+      expect(okValue(result).weather, _reading);
+      expect(okValue(result).fromCache, isTrue);
+    });
+
+    test('reads the cache for the spot it was asked about', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => const Result.error(WeatherFailure.network));
+
+      await repository.currentWeather(_tokyo.coordinates);
+
+      verify(() => cache.readWeather(_tokyo.coordinates)).called(1);
+    });
+
+    test('a malformed payload also falls back to the cache', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => const Result.error(WeatherFailure.badResponse));
+      when(() => cache.readWeather(any())).thenReturn(_reading);
+
+      final result = await repository.currentWeather(_tokyo.coordinates);
+
+      expect(okValue(result).fromCache, isTrue);
+    });
+
+    test('passes the failure through when nothing was ever stored', () async {
       when(
         () => remote.fetchCurrent(
           latitude: any(named: 'latitude'),
