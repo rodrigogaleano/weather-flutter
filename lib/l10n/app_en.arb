@@ -99,6 +99,10 @@
   "@cancel": {
     "description": "Dismisses a dialog without acting."
   },
+  "offlineBanner": "Offline — showing cached data",
+  "@offlineBanner": {
+    "description": "Shown above a screen whose readings came from the cache because the network failed."
+  },
   "detailRange": "Max {max}  ·  Min {min}",
   "@detailRange": {
     "description": "Today's range under the current temperature on the detail screen.",

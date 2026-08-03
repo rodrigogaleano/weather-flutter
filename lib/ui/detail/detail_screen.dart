@@ -10,6 +10,7 @@ import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
+import 'package:weather_flutter/ui/core/offline_banner.dart';
 import 'package:weather_flutter/ui/core/temperature_format.dart';
 import 'package:weather_flutter/ui/core/weather_condition_label.dart';
 import 'package:weather_flutter/ui/detail/detail_cubit.dart';
@@ -40,6 +41,7 @@ class DetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!desktop) const _TopBar(),
+                const _Banner(),
                 Expanded(
                   child: Padding(
                     padding: desktop
@@ -68,6 +70,19 @@ class _TopBar extends StatelessWidget {
     final state = context.watch<DetailCubit>().state;
 
     return DetailTopBar(title: _title(context, state));
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner();
+
+  @override
+  Widget build(BuildContext context) {
+    final offline = context.select<DetailCubit, bool>(
+      (cubit) => cubit.state.isOffline,
+    );
+
+    return offline ? const OfflineBanner() : const SizedBox.shrink();
   }
 }
 

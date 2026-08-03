@@ -22,6 +22,7 @@
   "locationsDeleteMessage": "{name} saldrá de tu lista.",
   "locationsDeleteConfirm": "Quitar",
   "cancel": "Cancelar",
+  "offlineBanner": "Sin conexión — mostrando datos guardados",
   "detailRange": "Máx {max}  ·  Mín {min}",
   "detailSection": "Detalles",
   "detailHumidity": "Humedad",

@@ -8,6 +8,7 @@ import 'package:weather_flutter/config/dependencies.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
 import 'package:weather_flutter/routing/routes.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
+import 'package:weather_flutter/ui/core/offline_banner.dart';
 import 'package:weather_flutter/ui/core/on_resume.dart';
 import 'package:weather_flutter/ui/locations/locations_cubit.dart';
 import 'package:weather_flutter/ui/locations/locations_state.dart';
@@ -39,6 +40,7 @@ class LocationsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (!desktop) const LocationsTopBar(),
+                  const _Banner(),
                   Expanded(
                     child: Padding(
                       // On wide layouts the page padding comes from AppShell.
@@ -57,6 +59,19 @@ class LocationsScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner();
+
+  @override
+  Widget build(BuildContext context) {
+    final offline = context.select<LocationsCubit, bool>(
+      (cubit) => cubit.state.isOffline,
+    );
+
+    return offline ? const OfflineBanner() : const SizedBox.shrink();
   }
 }
 
