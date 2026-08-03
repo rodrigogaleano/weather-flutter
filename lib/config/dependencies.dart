@@ -14,6 +14,7 @@ import 'package:weather_flutter/data/repositories/settings/settings_repository.d
 import 'package:weather_flutter/data/repositories/settings/settings_repository_impl.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository_impl.dart';
+import 'package:weather_flutter/ui/detail/detail_cubit.dart';
 import 'package:weather_flutter/ui/locations/locations_cubit.dart';
 import 'package:weather_flutter/ui/search/search_cubit.dart';
 import 'package:weather_flutter/ui/settings/location_access_cubit.dart';
@@ -57,5 +58,8 @@ Future<void> configureDependencies() async {
     )
     ..registerFactory<SearchCubit>(
       () => SearchCubit(weather: getIt(), locations: getIt()),
+    )
+    ..registerFactory<DetailCubit>(
+      () => DetailCubit(weather: getIt(), locations: getIt()),
     );
 }
