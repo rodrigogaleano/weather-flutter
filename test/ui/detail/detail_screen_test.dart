@@ -10,7 +10,7 @@ import 'package:weather_flutter/data/repositories/weather/weather_repository.dar
 import 'package:weather_flutter/domain/location/location_access.dart';
 import 'package:weather_flutter/domain/location/location_failure.dart';
 import 'package:weather_flutter/domain/models/coordinates.dart';
-import 'package:weather_flutter/domain/models/current_weather.dart';
+import 'package:weather_flutter/domain/models/weather_reading.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
 import 'package:weather_flutter/main.dart';
 import 'package:weather_flutter/ui/detail/widgets/detail_stats.dart';
@@ -42,7 +42,7 @@ Future<_MockWeatherRepository> _pumpApp(
 
   final weather = _MockWeatherRepository();
   when(() => weather.currentWeather(any())).thenAnswer(
-    (_) async => Result<CurrentWeather, WeatherFailure>.ok(weatherAt(24)),
+    (_) async => Result<WeatherReading, WeatherFailure>.ok(readingAt(24)),
   );
   await getIt.unregister<WeatherRepository>();
   getIt.registerSingleton<WeatherRepository>(weather);

@@ -15,6 +15,7 @@ class LocationsState extends Equatable {
     this.currentSpot,
     this.permissionDenied = false,
     this.locations = const [],
+    this.isOffline = false,
     this.failure,
   });
 
@@ -30,6 +31,10 @@ class LocationsState extends Equatable {
 
   final bool permissionDenied;
   final List<LocationWeather> locations;
+
+  /// True when any row on screen came from the cache.
+  final bool isOffline;
+
   final WeatherFailure? failure;
 
   bool get isEmpty =>
@@ -44,6 +49,7 @@ class LocationsState extends Equatable {
     Coordinates? currentSpot,
     bool? permissionDenied,
     List<LocationWeather>? locations,
+    bool? isOffline,
     WeatherFailure? failure,
   }) => LocationsState(
     status: status ?? this.status,
@@ -51,6 +57,7 @@ class LocationsState extends Equatable {
     currentSpot: currentSpot ?? this.currentSpot,
     permissionDenied: permissionDenied ?? this.permissionDenied,
     locations: locations ?? this.locations,
+    isOffline: isOffline ?? this.isOffline,
     failure: status == LocationsStatus.failure ? failure : null,
   );
 
@@ -61,6 +68,7 @@ class LocationsState extends Equatable {
     currentSpot,
     permissionDenied,
     locations,
+    isOffline,
     failure,
   ];
 }

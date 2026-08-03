@@ -26,7 +26,13 @@ class DetailCubit extends Cubit<DetailState> {
 
     switch (result) {
       case Ok(:final value):
-        emit(state.copyWith(status: DetailStatus.success, weather: value));
+        emit(
+          state.copyWith(
+            status: DetailStatus.success,
+            weather: value.weather,
+            isOffline: value.fromCache,
+          ),
+        );
       case Error(:final failure):
         emit(state.copyWith(status: DetailStatus.failure, failure: failure));
     }

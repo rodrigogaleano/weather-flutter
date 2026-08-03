@@ -1,6 +1,7 @@
 import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location.dart';
+import 'package:weather_flutter/domain/models/weather_reading.dart';
 import 'package:weather_flutter/domain/weather/weather_condition.dart';
 
 /// Where the device is standing, which no saved place matches.
@@ -19,6 +20,11 @@ const delhi = Location(
   longitude: 77.21,
   country: 'India',
 );
+
+/// The shape the repository answers with, so a test only spells out the cache
+/// flag when the case is about it.
+WeatherReading readingAt(double temperature, {bool fromCache = false}) =>
+    WeatherReading(weather: weatherAt(temperature), fromCache: fromCache);
 
 CurrentWeather weatherAt(double temperature) => CurrentWeather(
   temperature: temperature,

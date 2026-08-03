@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:weather_flutter/data/data_sources/weather_cache_local_data_source.dart';
 import 'package:weather_flutter/data/data_sources/weather_remote_data_source.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository_impl.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
@@ -11,6 +12,8 @@ import 'package:weather_flutter/utils/result.dart';
 import '../../../support/result_helpers.dart';
 
 class _MockRemoteDataSource extends Mock implements WeatherRemoteDataSource {}
+
+class _MockWeatherCache extends Mock implements WeatherCacheLocalDataSource {}
 
 const _tokyo = Location(
   name: 'Tokyo',
@@ -32,11 +35,20 @@ final _reading = CurrentWeather(
 
 void main() {
   late _MockRemoteDataSource remote;
+  late _MockWeatherCache cache;
   late WeatherRepositoryImpl repository;
+
+  setUpAll(() {
+    registerFallbackValue(_tokyo.coordinates);
+    registerFallbackValue(_reading);
+  });
 
   setUp(() {
     remote = _MockRemoteDataSource();
-    repository = WeatherRepositoryImpl(remote: remote);
+    cache = _MockWeatherCache();
+    when(() => cache.readWeather(any())).thenReturn(null);
+    when(() => cache.writeWeather(any(), any())).thenAnswer((_) async {});
+    repository = WeatherRepositoryImpl(remote: remote, cache: cache);
   });
 
   group('currentWeather', () {
@@ -50,7 +62,7 @@ void main() {
 
       final result = await repository.currentWeather(_tokyo.coordinates);
 
-      expect(okValue(result), _reading);
+      expect(okValue(result).weather, _reading);
       verify(
         () => remote.fetchCurrent(latitude: 35.6895, longitude: 139.69171),
       ).called(1);

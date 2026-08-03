@@ -34,8 +34,11 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<WeatherRemoteDataSource>(
       () => OpenMeteoRemoteDataSource(api: getIt()),
     )
+    ..registerLazySingleton<WeatherCacheLocalDataSource>(
+      () => SharedPreferencesLocalDataSource(preferences: getIt()),
+    )
     ..registerLazySingleton<WeatherRepository>(
-      () => WeatherRepositoryImpl(remote: getIt()),
+      () => WeatherRepositoryImpl(remote: getIt(), cache: getIt()),
     )
     ..registerLazySingleton<SettingsLocalDataSource>(
       () => SharedPreferencesLocalDataSource(preferences: getIt()),
@@ -44,9 +47,6 @@ Future<void> configureDependencies() async {
       () => SettingsRepositoryImpl(local: getIt()),
     )
     ..registerLazySingleton<LocationsLocalDataSource>(
-      () => SharedPreferencesLocalDataSource(preferences: getIt()),
-    )
-    ..registerLazySingleton<WeatherCacheLocalDataSource>(
       () => SharedPreferencesLocalDataSource(preferences: getIt()),
     )
     ..registerLazySingleton<GeolocationDataSource>(GeolocatorDataSource.new)
