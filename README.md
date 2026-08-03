@@ -52,7 +52,7 @@ lib/
 └── main.dart
 ```
 
-[`ARCHITECTURE.md`](ARCHITECTURE.md) covers the layer boundaries, the state convention and the deviations from the design.
+[`ARCHITECTURE.md`](ARCHITECTURE.md) covers the layer boundaries, the state convention and the behaviour decisions behind the screens.
 
 ## Running locally
 
