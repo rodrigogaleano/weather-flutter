@@ -95,6 +95,15 @@ layout.
   not parse redirect to the list. The transition itself follows the layout: `NoTransitionPage` on wide
   layouts, where the sidebar swaps the content in place, and `MaterialPage` on
   narrow ones, where the same navigation really is a push.
+- **Offline cache**: a data source, not a layer of its own.
+  `WeatherCacheLocalDataSource` stores the last reading per spot in
+  `SharedPreferences`, and `WeatherRepositoryImpl` writes to it on every
+  success and reads from it on every failure. Because a screen has to tell a
+  fresh reading from a stored one, `currentWeather` answers with a
+  `WeatherReading` — the reading plus a `fromCache` flag — rather than with the
+  reading alone. The cache never expires: the banner says the data is stored
+  and the reading's own timestamp says how old it is, which beats replacing a
+  usable screen with an error at an arbitrary hour.
 - **Responsive shell** (`ui/core/app_shell.dart`): at or above 1280 the shell
   draws `RGSidebar` and caps the page at `maxWidth: 720` with 48/72 padding, so
   no screen repeats those numbers. Below it the shell is a pass-through: the
@@ -138,8 +147,9 @@ class LocationsState extends Equatable {
 }
 ```
 
-`permissionDenied` arrived with geolocation, and `isOffline` arrives with the
-cache. A refused permission is not a failure: with places saved the list loads
+`permissionDenied` arrived with geolocation and `isOffline` with the cache; it
+is true when any row on screen was served from disk. A refused permission is not
+a failure: with places saved the list loads
 without the row on top, and only an empty list turns the flag into a screen.
 `current` is the one field `copyWith` cannot clear, so `load` builds its
 terminal states with the constructor — a permission revoked between two loads
@@ -235,7 +245,13 @@ truth for components. Where they conflict, these are the resolutions:
     affordance for. Reopening the screen is otherwise the only way to reread a
     place. Wide layouts get it too, through a `ScrollBehavior` that counts the
     mouse as a drag device — without it the gesture exists nowhere but on touch.
-16. **`RGDivider` sits on `outline`**, a step stronger than the `--border` the
+16. **The offline banner shows on the list too**, though the mockup only draws
+    it on the detail screen. The list serves cached rows as readily as the
+    detail does, and without the banner it presents stored readings as fresh.
+17. **Any failure falls back to the cache**, not only a dropped connection. A
+    malformed payload leaves the screen with nothing fresh either, and the
+    distinction changes nothing it could offer.
+18. **`RGDivider` sits on `outline`**, a step stronger than the `--border` the
     mockup rules the detail screen with. It is the design system's component and
     the `todo-flutter` already ships that weight; reconciling the two tokens is
     a change to the design system, not to this screen.
