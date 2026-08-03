@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -87,14 +88,36 @@ class _Body extends StatelessWidget {
               : const SizedBox.shrink();
         }
 
-        return _Reading(
-          title: _title(context, state),
-          weather: weather,
-          desktop: desktop,
+        final scheme = Theme.of(context).colorScheme;
+
+        return ScrollConfiguration(
+          behavior: const _DragAnywhere(),
+          child: RefreshIndicator(
+            onRefresh: () => context.read<DetailCubit>().load(coordinates),
+            color: scheme.onSurface,
+            backgroundColor: scheme.surface,
+            child: _Reading(
+              title: _title(context, state),
+              weather: weather,
+              desktop: desktop,
+            ),
+          ),
         );
       },
     );
   }
+}
+
+/// Wide layouts have no touch to pull with, so the mouse has to count as a
+/// drag for the refresh to exist there at all.
+class _DragAnywhere extends MaterialScrollBehavior {
+  const _DragAnywhere();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    ...super.dragDevices,
+    PointerDeviceKind.mouse,
+  };
 }
 
 class _Reading extends StatelessWidget {
@@ -116,6 +139,7 @@ class _Reading extends StatelessWidget {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.only(top: desktop ? 0 : RGSpacing.xl),
       children: [
         if (desktop) ...[
