@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:weather_flutter/data/data_sources/weather_cache_local_data_source.dart';
 import 'package:weather_flutter/data/data_sources/weather_remote_data_source.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository_impl.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
@@ -11,6 +12,8 @@ import 'package:weather_flutter/utils/result.dart';
 import '../../../support/result_helpers.dart';
 
 class _MockRemoteDataSource extends Mock implements WeatherRemoteDataSource {}
+
+class _MockWeatherCache extends Mock implements WeatherCacheLocalDataSource {}
 
 const _tokyo = Location(
   name: 'Tokyo',
@@ -32,11 +35,20 @@ final _reading = CurrentWeather(
 
 void main() {
   late _MockRemoteDataSource remote;
+  late _MockWeatherCache cache;
   late WeatherRepositoryImpl repository;
+
+  setUpAll(() {
+    registerFallbackValue(_tokyo.coordinates);
+    registerFallbackValue(_reading);
+  });
 
   setUp(() {
     remote = _MockRemoteDataSource();
-    repository = WeatherRepositoryImpl(remote: remote);
+    cache = _MockWeatherCache();
+    when(() => cache.readWeather(any())).thenReturn(null);
+    when(() => cache.writeWeather(any(), any())).thenAnswer((_) async {});
+    repository = WeatherRepositoryImpl(remote: remote, cache: cache);
   });
 
   group('currentWeather', () {
@@ -50,13 +62,71 @@ void main() {
 
       final result = await repository.currentWeather(_tokyo.coordinates);
 
-      expect(okValue(result), _reading);
+      expect(okValue(result).weather, _reading);
+      expect(okValue(result).fromCache, isFalse);
       verify(
         () => remote.fetchCurrent(latitude: 35.6895, longitude: 139.69171),
       ).called(1);
     });
 
-    test('passes the failure through untouched', () async {
+    test('stores every reading it fetches', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => Result.ok(_reading));
+
+      await repository.currentWeather(_tokyo.coordinates);
+
+      verify(
+        () => cache.writeWeather(_tokyo.coordinates, _reading),
+      ).called(1);
+    });
+
+    test('serves the stored reading when the fetch fails', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => const Result.error(WeatherFailure.network));
+      when(() => cache.readWeather(_tokyo.coordinates)).thenReturn(_reading);
+
+      final result = await repository.currentWeather(_tokyo.coordinates);
+
+      expect(okValue(result).weather, _reading);
+      expect(okValue(result).fromCache, isTrue);
+    });
+
+    test('reads the cache for the spot it was asked about', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => const Result.error(WeatherFailure.network));
+
+      await repository.currentWeather(_tokyo.coordinates);
+
+      verify(() => cache.readWeather(_tokyo.coordinates)).called(1);
+    });
+
+    test('a malformed payload also falls back to the cache', () async {
+      when(
+        () => remote.fetchCurrent(
+          latitude: any(named: 'latitude'),
+          longitude: any(named: 'longitude'),
+        ),
+      ).thenAnswer((_) async => const Result.error(WeatherFailure.badResponse));
+      when(() => cache.readWeather(any())).thenReturn(_reading);
+
+      final result = await repository.currentWeather(_tokyo.coordinates);
+
+      expect(okValue(result).fromCache, isTrue);
+    });
+
+    test('passes the failure through when nothing was ever stored', () async {
       when(
         () => remote.fetchCurrent(
           latitude: any(named: 'latitude'),

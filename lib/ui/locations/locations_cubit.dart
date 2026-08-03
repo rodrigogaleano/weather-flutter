@@ -43,9 +43,11 @@ class LocationsCubit extends Cubit<LocationsState> {
     // One failed reading fails the load: they share a network, so a partial
     // list would be a state the design never draws.
     CurrentWeather? current;
+    var isOffline = false;
     switch (currentResult) {
       case Ok(:final value):
-        current = value;
+        current = value.weather;
+        isOffline = value.fromCache;
       case Error(:final failure):
         emit(_failed(failure));
         return;
@@ -58,8 +60,9 @@ class LocationsCubit extends Cubit<LocationsState> {
       switch (results[index]) {
         case Ok(:final value):
           readings.add(
-            LocationWeather(location: saved[index], weather: value),
+            LocationWeather(location: saved[index], weather: value.weather),
           );
+          isOffline |= value.fromCache;
         case Error(:final failure):
           emit(_failed(failure));
           return;
@@ -73,6 +76,7 @@ class LocationsCubit extends Cubit<LocationsState> {
         currentSpot: current == null ? null : here,
         permissionDenied: permissionDenied,
         locations: readings,
+        isOffline: isOffline,
       ),
     );
   }

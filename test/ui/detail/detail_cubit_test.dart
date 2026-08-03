@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:weather_flutter/data/repositories/locations/locations_repository.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
+import 'package:weather_flutter/domain/models/weather_reading.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
 import 'package:weather_flutter/ui/detail/detail_cubit.dart';
 import 'package:weather_flutter/ui/detail/detail_state.dart';
@@ -29,9 +30,11 @@ void main() {
 
   DetailCubit build() => DetailCubit(weather: weather, locations: locations);
 
-  void stubWeather(CurrentWeather reading) {
+  void stubWeather(CurrentWeather reading, {bool fromCache = false}) {
     when(() => weather.currentWeather(any())).thenAnswer(
-      (_) async => Result<CurrentWeather, WeatherFailure>.ok(reading),
+      (_) async => Result<WeatherReading, WeatherFailure>.ok(
+        WeatherReading(weather: reading, fromCache: fromCache),
+      ),
     );
   }
 
@@ -65,7 +68,7 @@ void main() {
     'reports an unreachable reading as a failure',
     setUp: () {
       when(() => weather.currentWeather(any())).thenAnswer(
-        (_) async => const Result<CurrentWeather, WeatherFailure>.error(
+        (_) async => const Result<WeatherReading, WeatherFailure>.error(
           WeatherFailure.network,
         ),
       );
@@ -78,6 +81,41 @@ void main() {
         status: DetailStatus.failure,
         location: tokyo,
         failure: WeatherFailure.network,
+      ),
+    ],
+  );
+
+  blocTest<DetailCubit, DetailState>(
+    'flags a reading the repository served from the cache',
+    setUp: () => stubWeather(weatherAt(24), fromCache: true),
+    build: build,
+    act: (cubit) => cubit.load(tokyo.coordinates),
+    skip: 1,
+    expect: () => [
+      DetailState(
+        status: DetailStatus.success,
+        location: tokyo,
+        weather: weatherAt(24),
+        isOffline: true,
+      ),
+    ],
+  );
+
+  blocTest<DetailCubit, DetailState>(
+    'drops the flag once a fresh reading lands',
+    setUp: () => stubWeather(weatherAt(24), fromCache: true),
+    build: build,
+    act: (cubit) async {
+      await cubit.load(tokyo.coordinates);
+      stubWeather(weatherAt(26));
+      await cubit.load(tokyo.coordinates);
+    },
+    skip: 3,
+    expect: () => [
+      DetailState(
+        status: DetailStatus.success,
+        location: tokyo,
+        weather: weatherAt(26),
       ),
     ],
   );

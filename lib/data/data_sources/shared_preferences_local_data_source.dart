@@ -4,6 +4,9 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:weather_flutter/data/data_sources/locations_local_data_source.dart';
 import 'package:weather_flutter/data/data_sources/settings_local_data_source.dart';
+import 'package:weather_flutter/data/data_sources/weather_cache_local_data_source.dart';
+import 'package:weather_flutter/domain/models/coordinates.dart';
+import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/domain/settings/app_language.dart';
 import 'package:weather_flutter/domain/settings/temperature_unit.dart';
@@ -13,9 +16,13 @@ const _themeModeKey = 'settings.theme_mode';
 const _temperatureUnitKey = 'settings.temperature_unit';
 const _languageKey = 'settings.language';
 const _savedLocationsKey = 'locations.saved';
+const _weatherCacheKey = 'weather.cache';
 
 class SharedPreferencesLocalDataSource
-    implements SettingsLocalDataSource, LocationsLocalDataSource {
+    implements
+        SettingsLocalDataSource,
+        LocationsLocalDataSource,
+        WeatherCacheLocalDataSource {
   SharedPreferencesLocalDataSource({required this.preferences});
 
   final SharedPreferences preferences;
@@ -72,7 +79,42 @@ class SharedPreferencesLocalDataSource
       jsonEncode([for (final location in locations) location.toJson()]),
     );
   }
+
+  @override
+  CurrentWeather? readWeather(Coordinates coordinates) {
+    final entry = _cache()[_spotKey(coordinates)];
+    if (entry == null) return null;
+
+    try {
+      return CurrentWeather.fromJson(entry);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> writeWeather(
+    Coordinates coordinates,
+    CurrentWeather weather,
+  ) async {
+    final cache = _cache()..[_spotKey(coordinates)] = weather.toJson();
+    await preferences.setString(_weatherCacheKey, jsonEncode(cache));
+  }
+
+  Map<String, dynamic> _cache() {
+    final encoded = preferences.getString(_weatherCacheKey);
+    if (encoded == null) return {};
+
+    try {
+      return jsonObject(jsonDecode(encoded));
+    } on FormatException {
+      return {};
+    }
+  }
 }
+
+String _spotKey(Coordinates coordinates) =>
+    '${coordinates.latitude},${coordinates.longitude}';
 
 ThemeMode _themeModeOf(String? name) => ThemeMode.values.firstWhere(
   (mode) => mode.name == name,

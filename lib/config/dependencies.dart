@@ -7,6 +7,7 @@ import 'package:weather_flutter/data/data_sources/locations_local_data_source.da
 import 'package:weather_flutter/data/data_sources/open_meteo_remote_data_source.dart';
 import 'package:weather_flutter/data/data_sources/settings_local_data_source.dart';
 import 'package:weather_flutter/data/data_sources/shared_preferences_local_data_source.dart';
+import 'package:weather_flutter/data/data_sources/weather_cache_local_data_source.dart';
 import 'package:weather_flutter/data/data_sources/weather_remote_data_source.dart';
 import 'package:weather_flutter/data/repositories/locations/locations_repository.dart';
 import 'package:weather_flutter/data/repositories/locations/locations_repository_impl.dart';
@@ -33,8 +34,11 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<WeatherRemoteDataSource>(
       () => OpenMeteoRemoteDataSource(api: getIt()),
     )
+    ..registerLazySingleton<WeatherCacheLocalDataSource>(
+      () => SharedPreferencesLocalDataSource(preferences: getIt()),
+    )
     ..registerLazySingleton<WeatherRepository>(
-      () => WeatherRepositoryImpl(remote: getIt()),
+      () => WeatherRepositoryImpl(remote: getIt(), cache: getIt()),
     )
     ..registerLazySingleton<SettingsLocalDataSource>(
       () => SharedPreferencesLocalDataSource(preferences: getIt()),

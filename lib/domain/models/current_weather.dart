@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:weather_flutter/domain/weather/weather_condition.dart';
+import 'package:weather_flutter/utils/json.dart';
 
 /// Temperatures are always Celsius and wind is always km/h; the Fahrenheit
 /// setting converts at render time, so a cached reading survives the switch.
@@ -15,6 +16,22 @@ class CurrentWeather extends Equatable {
     required this.observedAt,
   });
 
+  /// Throws [FormatException] on a malformed entry, like the network parsing
+  /// does, so the caller decides what a corrupted cache means.
+  factory CurrentWeather.fromJson(Object? json) {
+    final object = jsonObject(json);
+    return CurrentWeather(
+      temperature: jsonNumber(object['temperature']).toDouble(),
+      condition: _conditionOf(jsonString(object['condition'])),
+      minTemperature: jsonNumber(object['minTemperature']).toDouble(),
+      maxTemperature: jsonNumber(object['maxTemperature']).toDouble(),
+      humidity: jsonNumber(object['humidity']).toInt(),
+      windSpeed: jsonNumber(object['windSpeed']).toDouble(),
+      uvIndex: jsonNumber(object['uvIndex']).toDouble(),
+      observedAt: DateTime.parse(jsonString(object['observedAt'])),
+    );
+  }
+
   final double temperature;
   final WeatherCondition condition;
   final double minTemperature;
@@ -25,6 +42,17 @@ class CurrentWeather extends Equatable {
 
   /// Timestamped in the place's own time zone, not the device's.
   final DateTime observedAt;
+
+  Map<String, dynamic> toJson() => {
+    'temperature': temperature,
+    'condition': condition.name,
+    'minTemperature': minTemperature,
+    'maxTemperature': maxTemperature,
+    'humidity': humidity,
+    'windSpeed': windSpeed,
+    'uvIndex': uvIndex,
+    'observedAt': observedAt.toIso8601String(),
+  };
 
   @override
   List<Object?> get props => [
@@ -38,3 +66,9 @@ class CurrentWeather extends Equatable {
     observedAt,
   ];
 }
+
+WeatherCondition _conditionOf(String name) =>
+    WeatherCondition.values.firstWhere(
+      (condition) => condition.name == name,
+      orElse: () => WeatherCondition.unknown,
+    );

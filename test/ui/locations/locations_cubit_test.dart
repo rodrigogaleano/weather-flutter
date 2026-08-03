@@ -8,6 +8,7 @@ import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/domain/models/location_weather.dart';
+import 'package:weather_flutter/domain/models/weather_reading.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
 import 'package:weather_flutter/ui/locations/locations_cubit.dart';
 import 'package:weather_flutter/ui/locations/locations_state.dart';
@@ -42,14 +43,23 @@ void main() {
     );
   });
 
-  void stubWeatherAt(Coordinates coordinates, CurrentWeather reading) {
+  void stubWeatherAt(
+    Coordinates coordinates,
+    CurrentWeather reading, {
+    bool fromCache = false,
+  }) {
     when(() => weather.currentWeather(coordinates)).thenAnswer(
-      (_) async => Result<CurrentWeather, WeatherFailure>.ok(reading),
+      (_) async => Result<WeatherReading, WeatherFailure>.ok(
+        WeatherReading(weather: reading, fromCache: fromCache),
+      ),
     );
   }
 
-  void stubWeather(Location location, CurrentWeather reading) =>
-      stubWeatherAt(location.coordinates, reading);
+  void stubWeather(
+    Location location,
+    CurrentWeather reading, {
+    bool fromCache = false,
+  }) => stubWeatherAt(location.coordinates, reading, fromCache: fromCache);
 
   void stubPosition(Result<Coordinates, LocationFailure> result) {
     when(locations.currentPosition).thenAnswer((_) async => result);
@@ -92,12 +102,53 @@ void main() {
     );
 
     blocTest<LocationsCubit, LocationsState>(
+      'one cached row is enough to call the whole list offline',
+      setUp: () {
+        when(() => locations.saved).thenReturn([tokyo, delhi]);
+        stubWeather(tokyo, weatherAt(24));
+        stubWeather(delhi, weatherAt(34), fromCache: true);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      skip: 1,
+      expect: () => [
+        LocationsState(
+          status: LocationsStatus.success,
+          locations: [
+            LocationWeather(location: tokyo, weather: weatherAt(24)),
+            LocationWeather(location: delhi, weather: weatherAt(34)),
+          ],
+          isOffline: true,
+        ),
+      ],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
+      'a cached device reading also turns the flag on',
+      setUp: () {
+        stubPosition(const Result.ok(here));
+        stubWeatherAt(here, weatherAt(18), fromCache: true);
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      skip: 1,
+      expect: () => [
+        LocationsState(
+          status: LocationsStatus.success,
+          current: weatherAt(18),
+          currentSpot: here,
+          isOffline: true,
+        ),
+      ],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
       'one unreachable reading fails the whole load',
       setUp: () {
         when(() => locations.saved).thenReturn([tokyo, delhi]);
         stubWeather(tokyo, weatherAt(24));
         when(() => weather.currentWeather(delhi.coordinates)).thenAnswer(
-          (_) async => const Result<CurrentWeather, WeatherFailure>.error(
+          (_) async => const Result<WeatherReading, WeatherFailure>.error(
             WeatherFailure.network,
           ),
         );
@@ -147,10 +198,10 @@ void main() {
         ) async {
           attempt++;
           return attempt == 1
-              ? const Result<CurrentWeather, WeatherFailure>.error(
+              ? const Result<WeatherReading, WeatherFailure>.error(
                   WeatherFailure.network,
                 )
-              : Result<CurrentWeather, WeatherFailure>.ok(weatherAt(24));
+              : Result<WeatherReading, WeatherFailure>.ok(readingAt(24));
         });
       },
       build: build,
@@ -239,7 +290,7 @@ void main() {
       setUp: () {
         stubPosition(const Result.ok(here));
         when(() => weather.currentWeather(here)).thenAnswer(
-          (_) async => const Result<CurrentWeather, WeatherFailure>.error(
+          (_) async => const Result<WeatherReading, WeatherFailure>.error(
             WeatherFailure.network,
           ),
         );

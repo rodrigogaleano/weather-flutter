@@ -10,6 +10,7 @@ class DetailState extends Equatable {
     this.status = DetailStatus.initial,
     this.location,
     this.weather,
+    this.isOffline = false,
     this.failure,
   });
 
@@ -20,20 +21,23 @@ class DetailState extends Equatable {
   final Location? location;
 
   final CurrentWeather? weather;
+  final bool isOffline;
   final WeatherFailure? failure;
 
   DetailState copyWith({
     DetailStatus? status,
     Location? location,
     CurrentWeather? weather,
+    bool? isOffline,
     WeatherFailure? failure,
   }) => DetailState(
     status: status ?? this.status,
     location: location ?? this.location,
     weather: weather ?? this.weather,
+    isOffline: isOffline ?? this.isOffline,
     failure: status == DetailStatus.failure ? failure : null,
   );
 
   @override
-  List<Object?> get props => [status, location, weather, failure];
+  List<Object?> get props => [status, location, weather, isOffline, failure];
 }
