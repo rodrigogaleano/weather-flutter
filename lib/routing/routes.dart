@@ -18,8 +18,6 @@ abstract final class Routes {
 
   static const String detail = '$locations$detailSegment';
 
-  /// The spot travels in the query rather than in a passed object, so the
-  /// screen survives a reload and the link can be shared.
   static String detailPath(Coordinates coordinates) => Uri(
     path: detail,
     queryParameters: {

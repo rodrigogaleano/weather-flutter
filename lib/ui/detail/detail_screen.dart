@@ -108,8 +108,6 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// Wide layouts have no touch to pull with, so the mouse has to count as a
-/// drag for the refresh to exist there at all.
 class _DragAnywhere extends MaterialScrollBehavior {
   const _DragAnywhere();
 
