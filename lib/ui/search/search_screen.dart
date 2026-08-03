@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rg_design_system/rg_design_system.dart';
 import 'package:weather_flutter/config/dependencies.dart';
+import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
+import 'package:weather_flutter/routing/routes.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
 import 'package:weather_flutter/ui/search/search_cubit.dart';
 import 'package:weather_flutter/ui/search/search_state.dart';
@@ -87,6 +90,13 @@ class _DesktopHeader extends StatelessWidget {
   }
 }
 
+/// Saving is the whole interaction: the mockup gives the row no add button, so
+/// picking a city stores it and hands the list back with it already in place.
+Future<void> _save(BuildContext context, Location location) async {
+  await context.read<SearchCubit>().save(location);
+  if (context.mounted) context.go(Routes.locations);
+}
+
 class _Body extends StatelessWidget {
   const _Body();
 
@@ -104,7 +114,7 @@ class _Body extends StatelessWidget {
               SearchResultRow(
                 key: ValueKey(location),
                 location: location,
-                onTap: null,
+                onTap: () => _save(context, location),
               ),
           ],
         ),
