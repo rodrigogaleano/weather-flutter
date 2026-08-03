@@ -15,6 +15,7 @@ import 'package:weather_flutter/data/repositories/settings/settings_repository_i
 import 'package:weather_flutter/data/repositories/weather/weather_repository.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository_impl.dart';
 import 'package:weather_flutter/ui/locations/locations_cubit.dart';
+import 'package:weather_flutter/ui/settings/location_access_cubit.dart';
 import 'package:weather_flutter/ui/settings/settings_cubit.dart';
 
 final GetIt getIt = GetIt.instance;
@@ -49,5 +50,8 @@ Future<void> configureDependencies() async {
     ..registerFactory<SettingsCubit>(() => SettingsCubit(repository: getIt()))
     ..registerFactory<LocationsCubit>(
       () => LocationsCubit(locations: getIt(), weather: getIt()),
+    )
+    ..registerFactory<LocationAccessCubit>(
+      () => LocationAccessCubit(locations: getIt()),
     );
 }

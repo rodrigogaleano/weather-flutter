@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rg_design_system/rg_design_system.dart';
+import 'package:weather_flutter/config/dependencies.dart';
+import 'package:weather_flutter/domain/location/location_access.dart';
 import 'package:weather_flutter/domain/settings/app_language.dart';
 import 'package:weather_flutter/domain/settings/temperature_unit.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
 import 'package:weather_flutter/ui/core/app_version.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
+import 'package:weather_flutter/ui/core/on_resume.dart';
+import 'package:weather_flutter/ui/settings/location_access_cubit.dart';
 import 'package:weather_flutter/ui/settings/settings_cubit.dart';
 import 'package:weather_flutter/ui/settings/widgets/settings_top_bar.dart';
 
@@ -124,7 +130,54 @@ class _Sections extends StatelessWidget {
             onChanged: cubit.setLanguage,
           ),
         ),
+        const SizedBox(height: RGSpacing.lg),
+        RGSectionHeader(l10n.settingsPermissions),
+        _LocationAccessSwitch(desktop: desktop),
       ],
+    );
+  }
+}
+
+/// The mockup has no section for this. Without it, refusing the permission and
+/// keeping a saved place leaves no screen in the app that mentions location.
+class _LocationAccessSwitch extends StatelessWidget {
+  const _LocationAccessSwitch({required this.desktop});
+
+  final bool desktop;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return BlocProvider(
+      create: (_) {
+        final cubit = getIt<LocationAccessCubit>();
+        unawaited(cubit.refresh());
+        return cubit;
+      },
+      child: Builder(
+        builder: (context) => OnResume(
+          onResume: () =>
+              unawaited(context.read<LocationAccessCubit>().refresh()),
+          child: BlocBuilder<LocationAccessCubit, LocationAccess>(
+            builder: (context, access) => _Control(
+              desktop: desktop,
+              capWidth: false,
+              // The value is the platform's answer, never a local flip: a
+              // toggle only opens the settings, and the switch catches up when
+              // the app comes back. Disabled until that first answer arrives,
+              // so it never starts off and jumps.
+              child: RGSwitch(
+                value: access == LocationAccess.granted,
+                enabled: access != LocationAccess.unknown,
+                onChanged: (_) =>
+                    unawaited(context.read<LocationAccessCubit>().toggle()),
+                label: l10n.settingsLocation,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

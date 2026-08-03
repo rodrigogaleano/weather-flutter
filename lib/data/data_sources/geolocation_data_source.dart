@@ -8,8 +8,12 @@ abstract class GeolocationDataSource {
 
   Future<LocationAccess> access();
 
-  /// Asks the platform, and sends the user to the app's own settings page when
-  /// the platform will not ask again. Returns nothing: the settings page leaves
-  /// the app, so the answer only arrives on the next [access].
+  /// Asks the platform, and falls back to [openSettings] when it will not ask
+  /// again. Returns nothing: the settings page leaves the app, so the answer
+  /// only arrives on the next [access].
   Future<void> requestAccess();
+
+  /// Opens the app's own page in the system settings — the only place a granted
+  /// permission can be taken back.
+  Future<void> openSettings();
 }

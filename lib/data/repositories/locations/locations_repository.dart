@@ -18,6 +18,10 @@ abstract class LocationsRepository {
   /// on the next [locationAccess].
   Future<void> requestLocationAccess();
 
+  /// Sends the user to the system settings, the only place a granted permission
+  /// can be taken back.
+  Future<void> openLocationSettings();
+
   /// Idempotent by coordinates, so adding the same place twice is a no-op.
   Future<void> save(Location location);
 

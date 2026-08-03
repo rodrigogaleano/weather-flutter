@@ -55,13 +55,17 @@ class GeolocatorDataSource implements GeolocationDataSource {
         LocationAccess.granted) {
       return;
     }
-
     // The platform is done asking, so the toggle is the only way left.
+    await openSettings();
+  }
+
+  @override
+  Future<void> openSettings() async {
     try {
       await Geolocator.openAppSettings();
     } on Exception {
-      // The web has no settings page to open, and the prompt above was the
-      // only chance the browser gives.
+      // The web has no page to open: there the browser owns the permission,
+      // and its address bar is where it is taken back.
     }
   }
 

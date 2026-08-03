@@ -44,5 +44,7 @@
   "settingsUnitCelsius": "Celsius (°C)",
   "settingsUnitFahrenheit": "Fahrenheit (°F)",
   "settingsLanguage": "Idioma",
+  "settingsPermissions": "Permissões",
+  "settingsLocation": "Localização",
   "settingsVersion": "v{version}"
 }

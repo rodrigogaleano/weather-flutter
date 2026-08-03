@@ -145,6 +145,14 @@
   "@settingsLanguage": {
     "description": "Section header above the language picker. Uppercased on render. The options themselves are endonyms and are not translated."
   },
+  "settingsPermissions": "Permissions",
+  "@settingsPermissions": {
+    "description": "Header of the settings section that carries the permission switches."
+  },
+  "settingsLocation": "Location",
+  "@settingsLocation": {
+    "description": "Label of the switch that reports and recovers the location permission."
+  },
   "settingsVersion": "v{version}",
   "@settingsVersion": {
     "description": "Footnote at the bottom of the mobile settings screen and of the desktop sidebar.",

@@ -27,6 +27,9 @@ class LocationsRepositoryImpl implements LocationsRepository {
   Future<void> requestLocationAccess() => geolocation.requestAccess();
 
   @override
+  Future<void> openLocationSettings() => geolocation.openSettings();
+
+  @override
   Future<void> save(Location location) async {
     final current = local.readSaved();
     if (current.any(location.isSameSpot)) return;
