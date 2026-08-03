@@ -42,6 +42,7 @@ class _Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final onSearch = location == Routes.search;
     final onSettings = location == Routes.settings;
 
     return RGSidebar(
@@ -49,8 +50,13 @@ class _Sidebar extends StatelessWidget {
       items: [
         RGNavItem(
           label: l10n.locationsTitle,
-          active: !onSettings,
+          active: !onSearch && !onSettings,
           onTap: () => context.go(Routes.locations),
+        ),
+        RGNavItem(
+          label: l10n.searchTitle,
+          active: onSearch,
+          onTap: () => context.go(Routes.search),
         ),
         RGNavItem(
           label: l10n.settingsTitle,

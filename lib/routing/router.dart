@@ -4,6 +4,7 @@ import 'package:weather_flutter/routing/routes.dart';
 import 'package:weather_flutter/ui/core/app_shell.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
 import 'package:weather_flutter/ui/locations/locations_screen.dart';
+import 'package:weather_flutter/ui/search/search_screen.dart';
 import 'package:weather_flutter/ui/settings/settings_screen.dart';
 
 /// On wide layouts the sidebar swaps the content in place, so a page slide
@@ -35,6 +36,11 @@ GoRouter createRouter() => GoRouter(
                   _page(context, state, const SettingsScreen()),
             ),
           ],
+        ),
+        GoRoute(
+          path: Routes.search,
+          pageBuilder: (context, state) =>
+              _page(context, state, const SearchScreen()),
         ),
       ],
     ),

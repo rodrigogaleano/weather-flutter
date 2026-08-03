@@ -6,4 +6,9 @@ abstract final class Routes {
   static const String settingsSegment = 'settings';
 
   static const String settings = '$locations$settingsSegment';
+
+  /// Top-level, unlike [settings]: every way in and out of the search is a
+  /// `go`, which replaces the stack, so [locations] is rebuilt on the way back
+  /// and a city saved from here is already on the list.
+  static const String search = '/search';
 }

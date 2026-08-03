@@ -40,6 +40,10 @@
   "@locationsEmptyMessage": {
     "description": "Body copy under the empty list title."
   },
+  "locationsSearchCity": "Search a city",
+  "@locationsSearchCity": {
+    "description": "Action of the empty and the permission denied states: opens the search screen."
+  },
   "locationsPermissionOverline": "Location access",
   "@locationsPermissionOverline": {
     "description": "Label above the title of the permission denied state."
@@ -94,6 +98,29 @@
   "cancel": "Cancel",
   "@cancel": {
     "description": "Dismisses a dialog without acting."
+  },
+  "searchTitle": "Search",
+  "@searchTitle": {
+    "description": "Title of the search screen on wide layouts, and its label in the desktop sidebar."
+  },
+  "searchHint": "Search for a city",
+  "@searchHint": {
+    "description": "Placeholder of the search field."
+  },
+  "searchInitialMessage": "Type a city name to search for its weather.",
+  "@searchInitialMessage": {
+    "description": "Shown while the search field is empty or still too short to query."
+  },
+  "searchNoMatchesTitle": "No matches",
+  "@searchNoMatchesTitle": {
+    "description": "Shown when the geocoder found no city for the query."
+  },
+  "searchNoMatchesMessage": "We couldn't find a city called “{query}”. Check the spelling and try again.",
+  "@searchNoMatchesMessage": {
+    "description": "Body of the no matches state, quoting what was typed.",
+    "placeholders": {
+      "query": { "type": "String" }
+    }
   },
   "conditionClearSky": "Clear sky",
   "@conditionClearSky": {
