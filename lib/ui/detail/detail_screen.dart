@@ -13,6 +13,7 @@ import 'package:weather_flutter/ui/core/temperature_format.dart';
 import 'package:weather_flutter/ui/core/weather_condition_label.dart';
 import 'package:weather_flutter/ui/detail/detail_cubit.dart';
 import 'package:weather_flutter/ui/detail/detail_state.dart';
+import 'package:weather_flutter/ui/detail/widgets/detail_stats.dart';
 import 'package:weather_flutter/ui/detail/widgets/detail_top_bar.dart';
 import 'package:weather_flutter/ui/settings/settings_cubit.dart';
 
@@ -146,6 +147,8 @@ class _Reading extends StatelessWidget {
           child: RGDivider(),
         ),
         RGText.overline(l10n.detailSection.toUpperCase()),
+        const SizedBox(height: RGSpacing.md),
+        DetailStats(weather: weather),
       ],
     );
   }
