@@ -125,8 +125,10 @@ layout.
   picker with nothing to catch it.
 - **Design system**: every visual component comes from the external
   [`rg_design_system`](https://github.com/rodrigogaleano/rg-design-system-flutter)
-  package — `RG*` widgets and tokens. Where the design mockup and the design
-  system disagree, the design system wins; the deviations are listed below.
+  package — `RG*` widgets and tokens. Where the mockup and the design system
+  disagree, the design system wins: a component's own type scale overrides the
+  one drawn, and a spacing off the 4pt scale rounds down to the nearest token.
+  No screen hardcodes a size or a colour.
 
 ## State convention
 
@@ -167,8 +169,8 @@ data on the state and lets `copyWith(status: loading)` preserve it.
 **Exception: `SearchState` is a sealed class.** Its states — initial, results,
 no matches, failure — are genuinely disjoint, and nothing needs to survive the
 transition between them. Where the states share data, the status enum wins;
-where they are disjoint, the sealed hierarchy does. The failure is the one the
-design does not draw, and it carries the query so the retry can repeat it.
+where they are disjoint, the sealed hierarchy does. The failure carries the
+query so the retry can repeat it.
 
 **Exception: `LocationAccessCubit` has no state class at all.** Its state is
 `LocationAccess` itself — one datum with three disjoint values. It sits beside
@@ -180,81 +182,34 @@ synchronous cache before the first frame, so there is no loading state that can
 ever be rendered and no failure state that can occur. A status that is `ready`
 in every frame is a field nothing reads.
 
-## Design deviations
+## Behaviour decisions
 
-The mockup is the source of truth for layout; the design system is the source of
-truth for components. Where they conflict, these are the resolutions:
+Choices a screen makes that its widgets do not explain on their own:
 
-1. **Empty states** use `RGText.h2` throughout, though the mockup asks for four
-   different title scales. `RGEmptyState` fixes the scale.
-2. **The desktop sidebar** marks the active item with the 6px square of
-   `RGNavItem`, not the mockup's filled pill, so both portfolio apps read the
-   same.
-3. **List row padding** is `RGSpacing.md` everywhere; the mockup's 20px is not
-   on the scale. Hierarchy comes from `RGListRow` vs `RGListRow.secondary`.
-4. **Units and language in Settings** are `RGSelect` dropdowns, not the
-   mockup's open choice lists — the design system has no row with a selected
-   state. Little is lost: the `RGSelect` panel already renders the selected row
-   bold with a trailing check, so the mockup's treatment moved inside the
-   dropdown rather than disappearing.
-5. **The desktop dark mode switch spans the full content width**, though the
-   mockup caps it at 360px like the choice rows. That cap existed to give the
-   open lists a nested rhythm under the wider section rule; with the lists gone
-   it only left the toggle floating mid-row. The selects keep the cap and read
-   as form fields.
-6. **The mobile top bar carries a settings icon** the mockup does not have. Its
-   list screen offers only a search icon, and no other mobile screen reaches
-   settings, so the mockup leaves the screen unreachable on narrow layouts.
-7. **A saved location row keeps the mobile shape on both layouts.** The desktop
-   mockup folds "Updated 09:32" into the condition line and drops the `micro`
-   line; the mobile one keeps them apart. `RGListRow` already carries both
-   slots, so one row serves both rather than a widget that reshuffles its own
-   copy by width.
-8. **The load failure borrows the empty state's shape.** The mockup draws no
-   error screen at all, so `RGEmptyState` carries the message plus the retry
-   button — the only state on this screen that needs an action.
-9. **The device position is titled "My location", not a city name.** The mockup
-   puts "Tokyo" under a `MY LOCATION` overline, but the platform reports a
-   coordinate and Open-Meteo has no reverse geocoder, so a name would cost a
-   second API on an app that speaks one without a key. With the label in the
-   title the overline only repeats it, so the row drops it.
-10. **Settings carries a Permissions section** the mockup does not have. No
-    screen in the design leads to the permission, so refusing it while keeping a
-    saved place leaves the denial screen unreachable and the app with nowhere to
-    recover. Its Location switch never flips on its own: both directions open
-    the system settings, because the app can ask for the permission but only the
-    OS can take it back.
-11. **The denial screen carries both actions.** The mockup offers only "Search a
-    city"; the screen puts it on top as the filled action and keeps "Allow
-    location" under it as a text button, so a refusal can still be undone from
-    the screen that reports it. The empty state takes the same search button,
-    which the desktop mockup replaces with a note pointing at the sidebar — a
-    note that says nothing on narrow layouts, where there is no sidebar.
-12. **The search field is debounced by 300 ms and ignores a single letter.**
-    Neither is in the mockup, which draws a two-letter query already resolved.
-    The geocoder is a network call per keystroke otherwise, and one letter
-    matches half the planet.
-13. **Spacings off the 4pt scale round down to the nearest token**, the rule
-    deviation 3 set for list rows. The detail screen leans on it repeatedly: its
-    12, 20, 40 and 6 become `sm`, `md`, `xl` and `xs`.
-14. **The wind unit renders in `caption`.** The mockup sets it at 12/18, which
-    is not in the type scale, and `caption` is the nearest label size already in
-    use for secondary figures. Number and unit share one `Text.rich` so they
-    wrap as one line rather than overflowing beside each other.
-15. **The detail screen refreshes by pulling down**, which the mockup has no
-    affordance for. Reopening the screen is otherwise the only way to reread a
-    place. Wide layouts get it too, through a `ScrollBehavior` that counts the
-    mouse as a drag device — without it the gesture exists nowhere but on touch.
-16. **The offline banner shows on the list too**, though the mockup only draws
-    it on the detail screen. The list serves cached rows as readily as the
-    detail does, and without the banner it presents stored readings as fresh.
-17. **Any failure falls back to the cache**, not only a dropped connection. A
-    malformed payload leaves the screen with nothing fresh either, and the
-    distinction changes nothing it could offer.
-18. **`RGDivider` sits on `outline`**, a step stronger than the `--border` the
-    mockup rules the detail screen with. It is the design system's component and
-    the `todo-flutter` already ships that weight; reconciling the two tokens is
-    a change to the design system, not to this screen.
+1. **The offline banner shows on the list, not only on the detail screen.** The
+   list serves cached rows as readily as the detail does, and without the banner
+   it presents stored readings as fresh.
+2. **A failed load borrows the empty state's shape.** `RGEmptyState` carries the
+   message plus the retry button — the only state on that screen that needs an
+   action, so it earns the same full-screen treatment as having nothing to show.
+3. **The search field is debounced by 300 ms and ignores a single letter.** The
+   geocoder is a network call per keystroke otherwise, and one letter matches
+   half the planet.
+4. **The detail screen refreshes by pulling down.** Reopening it is otherwise the
+   only way to reread a place. Wide layouts get the gesture too, through a
+   `ScrollBehavior` that counts the mouse as a drag device — without it the
+   gesture exists nowhere but on touch.
+5. **The device position is titled "My location", not a city name.** The platform
+   reports a coordinate and Open-Meteo has no reverse geocoder, so a name would
+   cost a second API on an app that otherwise speaks one without a key.
+6. **Settings carries a Permissions section.** Refusing the permission while
+   keeping a saved place would otherwise leave the app with nowhere to recover.
+   Its Location switch never flips on its own: both directions open the system
+   settings, because the app can ask for the permission but only the OS can take
+   it back.
+7. **The denial screen carries both actions** — "Search a city" as the filled
+   one, "Allow location" as a text button under it — so a refusal can be undone
+   from the screen that reports it.
 
 ## Testing
 
