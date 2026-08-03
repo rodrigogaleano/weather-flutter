@@ -99,6 +99,41 @@
   "@cancel": {
     "description": "Dismisses a dialog without acting."
   },
+  "detailRange": "Max {max}  ·  Min {min}",
+  "@detailRange": {
+    "description": "Today's range under the current temperature on the detail screen.",
+    "placeholders": {
+      "max": { "type": "String" },
+      "min": { "type": "String" }
+    }
+  },
+  "detailSection": "Details",
+  "@detailSection": {
+    "description": "Header above the humidity, wind and UV figures. Uppercased on render."
+  },
+  "detailHumidity": "Humidity",
+  "@detailHumidity": {
+    "description": "Label of the relative humidity figure. Uppercased on render."
+  },
+  "detailWind": "Wind",
+  "@detailWind": {
+    "description": "Label of the wind speed figure. Uppercased on render."
+  },
+  "detailWindUnit": "km/h",
+  "@detailWindUnit": {
+    "description": "Unit next to the wind speed. Wind has no unit setting, unlike temperature."
+  },
+  "detailUvIndex": "UV Index",
+  "@detailUvIndex": {
+    "description": "Label of the UV index figure. Uppercased on render."
+  },
+  "detailHumidityValue": "{humidity}%",
+  "@detailHumidityValue": {
+    "description": "Relative humidity as a percentage.",
+    "placeholders": {
+      "humidity": { "type": "int" }
+    }
+  },
   "searchTitle": "Search",
   "@searchTitle": {
     "description": "Title of the search screen on wide layouts, and its label in the desktop sidebar."

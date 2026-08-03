@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location_weather.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
@@ -11,6 +12,7 @@ class LocationsState extends Equatable {
   const LocationsState({
     this.status = LocationsStatus.initial,
     this.current,
+    this.currentSpot,
     this.permissionDenied = false,
     this.locations = const [],
     this.failure,
@@ -21,6 +23,10 @@ class LocationsState extends Equatable {
   /// The reading for the device position, which is not a saved place and has
   /// no name of its own.
   final CurrentWeather? current;
+
+  /// Where [current] was read, which the detail route needs and the reading
+  /// itself does not carry.
+  final Coordinates? currentSpot;
 
   final bool permissionDenied;
   final List<LocationWeather> locations;
@@ -35,12 +41,14 @@ class LocationsState extends Equatable {
   LocationsState copyWith({
     LocationsStatus? status,
     CurrentWeather? current,
+    Coordinates? currentSpot,
     bool? permissionDenied,
     List<LocationWeather>? locations,
     WeatherFailure? failure,
   }) => LocationsState(
     status: status ?? this.status,
     current: current ?? this.current,
+    currentSpot: currentSpot ?? this.currentSpot,
     permissionDenied: permissionDenied ?? this.permissionDenied,
     locations: locations ?? this.locations,
     failure: status == LocationsStatus.failure ? failure : null,
@@ -50,6 +58,7 @@ class LocationsState extends Equatable {
   List<Object?> get props => [
     status,
     current,
+    currentSpot,
     permissionDenied,
     locations,
     failure,

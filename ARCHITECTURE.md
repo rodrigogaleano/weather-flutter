@@ -89,7 +89,10 @@ layout.
   reset the navigation stack. Every route sits under a single `ShellRoute` that
   wraps them in `AppShell` — a shell rather than a wrapper inside each screen,
   so the sidebar lives outside the nested `Navigator` and stays put while pages
-  animate. The transition itself follows the layout: `NoTransitionPage` on wide
+  animate. `/location` is nested under `/` like `/settings`, and carries the
+  spot in the query (`?lat=&lon=`) rather than in a passed object, so a shared
+  link and a browser reload both land on the same reading; coordinates that do
+  not parse redirect to the list. The transition itself follows the layout: `NoTransitionPage` on wide
   layouts, where the sidebar swaps the content in place, and `MaterialPage` on
   narrow ones, where the same navigation really is a push.
 - **Responsive shell** (`ui/core/app_shell.dart`): at or above 1280 the shell
@@ -221,6 +224,21 @@ truth for components. Where they conflict, these are the resolutions:
     Neither is in the mockup, which draws a two-letter query already resolved.
     The geocoder is a network call per keystroke otherwise, and one letter
     matches half the planet.
+13. **Spacings off the 4pt scale round down to the nearest token**, the rule
+    deviation 3 set for list rows. The detail screen leans on it repeatedly: its
+    12, 20, 40 and 6 become `sm`, `md`, `xl` and `xs`.
+14. **The wind unit renders in `caption`.** The mockup sets it at 12/18, which
+    is not in the type scale, and `caption` is the nearest label size already in
+    use for secondary figures. Number and unit share one `Text.rich` so they
+    wrap as one line rather than overflowing beside each other.
+15. **The detail screen refreshes by pulling down**, which the mockup has no
+    affordance for. Reopening the screen is otherwise the only way to reread a
+    place. Wide layouts get it too, through a `ScrollBehavior` that counts the
+    mouse as a drag device — without it the gesture exists nowhere but on touch.
+16. **`RGDivider` sits on `outline`**, a step stronger than the `--border` the
+    mockup rules the detail screen with. It is the design system's component and
+    the `todo-flutter` already ships that weight; reconciling the two tokens is
+    a change to the design system, not to this screen.
 
 ## Testing
 

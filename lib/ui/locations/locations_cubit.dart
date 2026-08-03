@@ -70,6 +70,7 @@ class LocationsCubit extends Cubit<LocationsState> {
       LocationsState(
         status: LocationsStatus.success,
         current: current,
+        currentSpot: current == null ? null : here,
         permissionDenied: permissionDenied,
         locations: readings,
       ),
