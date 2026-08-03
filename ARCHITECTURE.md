@@ -94,6 +94,11 @@ layout.
   breakpoint reads `MediaQuery.sizeOf`, not a `LayoutBuilder`: inside the
   content column a `LayoutBuilder` measures the viewport minus the 240px
   sidebar and would flip the screen back to the mobile layout.
+- **`OnResume`** (`ui/core/on_resume.dart`): runs a callback each time the app
+  returns to the foreground. A permission flipped in the system settings is
+  granted while the app is in the background, so coming back is the only moment
+  either screen can notice — the locations list refetches, and the settings row
+  rereads the permission.
 - **Localization**: `gen_l10n` + ARB (`en`, `pt`, `es`, `de`). No user-facing
   string is hardcoded. The one exception is the language endonyms, which live
   on `AppLanguage` rather than in the ARB files: they are identical in every
@@ -144,6 +149,11 @@ results, no matches — are genuinely disjoint, and nothing needs to survive the
 transition between them. Where the states share data, the status enum wins;
 where they are disjoint, the sealed hierarchy does.
 
+**Exception: `LocationAccessCubit` has no state class at all.** Its state is
+`LocationAccess` itself — one datum with three disjoint values. It sits beside
+`SettingsCubit` rather than inside it precisely because it has something to
+await, which the next paragraph rules out.
+
 **Exception: `SettingsState` carries no status.** Preferences hydrate from a
 synchronous cache before the first frame, so there is no loading state that can
 ever be rendered and no failure state that can occur. A status that is `ready`
@@ -187,6 +197,14 @@ truth for components. Where they conflict, these are the resolutions:
    coordinate and Open-Meteo has no reverse geocoder, so a name would cost a
    second API on an app that speaks one without a key. With the label in the
    title the overline only repeats it, so the row drops it.
+10. **Settings carries a Permissions section** the mockup does not have. No
+    screen in the design leads to the permission, so refusing it while keeping a
+    saved place leaves the denial screen unreachable and the app with nowhere to
+    recover. Its Location switch never flips on its own: both directions open
+    the system settings, because the app can ask for the permission but only the
+    OS can take it back. The denial screen's own action reads "Allow location"
+    rather than the mockup's "Search a city", which has no destination until the
+    search screen exists.
 
 ## Testing
 
