@@ -184,6 +184,7 @@ void main() {
         LocationsState(
           status: LocationsStatus.success,
           current: weatherAt(18),
+          currentSpot: here,
           locations: [LocationWeather(location: tokyo, weather: weatherAt(24))],
         ),
       ],
@@ -268,7 +269,11 @@ void main() {
       },
       skip: 3,
       expect: () => [
-        LocationsState(status: LocationsStatus.success, current: weatherAt(18)),
+        LocationsState(
+          status: LocationsStatus.success,
+          current: weatherAt(18),
+          currentSpot: here,
+        ),
       ],
     );
 

@@ -109,8 +109,12 @@ class _List extends StatelessWidget {
         ],
         // Outside the Dismissible: there is nothing to delete about where the
         // device is standing.
-        if (current != null)
-          LocationRow(title: l10n.locationsCurrent, weather: current),
+        if (current != null && state.currentSpot != null)
+          LocationRow(
+            title: l10n.locationsCurrent,
+            coordinates: state.currentSpot!,
+            weather: current,
+          ),
         for (final entry in state.locations)
           DismissibleLocationRow(key: ValueKey(entry.location), entry: entry),
       ],
