@@ -40,7 +40,7 @@ void main() {
   });
 
   group('currentWeather', () {
-    test('forwards the location coordinates', () async {
+    test('forwards the coordinates', () async {
       when(
         () => remote.fetchCurrent(
           latitude: any(named: 'latitude'),
@@ -48,7 +48,7 @@ void main() {
         ),
       ).thenAnswer((_) async => Result.ok(_reading));
 
-      final result = await repository.currentWeather(_tokyo);
+      final result = await repository.currentWeather(_tokyo.coordinates);
 
       expect(okValue(result), _reading);
       verify(
@@ -64,7 +64,7 @@ void main() {
         ),
       ).thenAnswer((_) async => const Result.error(WeatherFailure.network));
 
-      final result = await repository.currentWeather(_tokyo);
+      final result = await repository.currentWeather(_tokyo.coordinates);
 
       expect(errorFailure(result), WeatherFailure.network);
     });

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location_weather.dart';
 import 'package:weather_flutter/domain/weather/weather_failure.dart';
 
@@ -9,28 +10,48 @@ enum LocationsStatus { initial, loading, success, failure }
 class LocationsState extends Equatable {
   const LocationsState({
     this.status = LocationsStatus.initial,
+    this.current,
+    this.permissionDenied = false,
     this.locations = const [],
     this.failure,
   });
 
   final LocationsStatus status;
+
+  /// The reading for the device position, which is not a saved place and has
+  /// no name of its own.
+  final CurrentWeather? current;
+
+  final bool permissionDenied;
   final List<LocationWeather> locations;
   final WeatherFailure? failure;
 
-  bool get isEmpty => status == LocationsStatus.success && locations.isEmpty;
+  bool get isEmpty =>
+      status == LocationsStatus.success && locations.isEmpty && current == null;
 
   /// [failure] is cleared on every transition that is not a failure, so a stale
-  /// one never leaks into the next render.
+  /// one never leaks into the next render. [current] survives instead: a load
+  /// that has to drop it builds the state directly.
   LocationsState copyWith({
     LocationsStatus? status,
+    CurrentWeather? current,
+    bool? permissionDenied,
     List<LocationWeather>? locations,
     WeatherFailure? failure,
   }) => LocationsState(
     status: status ?? this.status,
+    current: current ?? this.current,
+    permissionDenied: permissionDenied ?? this.permissionDenied,
     locations: locations ?? this.locations,
     failure: status == LocationsStatus.failure ? failure : null,
   );
 
   @override
-  List<Object?> get props => [status, locations, failure];
+  List<Object?> get props => [
+    status,
+    current,
+    permissionDenied,
+    locations,
+    failure,
+  ];
 }

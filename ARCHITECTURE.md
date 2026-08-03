@@ -21,7 +21,10 @@ flowchart LR
   `Result` — except where the operation has no failure vocabulary, as with
   preferences, which read from a synchronous local cache and return the value
   directly. Data sources wrap one backend and are the only place that knows
-  about it.
+  about it. One repository may span both: `LocationsRepository` serves the
+  saved list from preferences without a `Result` and the device position from
+  the sensor with one, rather than splitting a one-line repository off for the
+  second backend.
 - **Cross-cutting**: `routing/`, `l10n/`, `utils/`.
 
 ## Directory layout
@@ -91,6 +94,11 @@ layout.
   breakpoint reads `MediaQuery.sizeOf`, not a `LayoutBuilder`: inside the
   content column a `LayoutBuilder` measures the viewport minus the 240px
   sidebar and would flip the screen back to the mobile layout.
+- **`OnResume`** (`ui/core/on_resume.dart`): runs a callback each time the app
+  returns to the foreground. A permission flipped in the system settings is
+  granted while the app is in the background, so coming back is the only moment
+  either screen can notice — the locations list refetches, and the settings row
+  rereads the permission.
 - **Localization**: `gen_l10n` + ARB (`en`, `pt`, `es`, `de`). No user-facing
   string is hardcoded. The one exception is the language endonyms, which live
   on `AppLanguage` rather than in the ARB files: they are identical in every
@@ -113,12 +121,19 @@ enum LocationsStatus { initial, loading, success, failure }
 
 class LocationsState extends Equatable {
   final LocationsStatus status;
+  final CurrentWeather? current;
+  final bool permissionDenied;
   final List<LocationWeather> locations;
   final WeatherFailure? failure;
 }
 ```
 
-It gains `permissionDenied` with geolocation and `isOffline` with the cache.
+`permissionDenied` arrived with geolocation, and `isOffline` arrives with the
+cache. A refused permission is not a failure: with places saved the list loads
+without the row on top, and only an empty list turns the flag into a screen.
+`current` is the one field `copyWith` cannot clear, so `load` builds its
+terminal states with the constructor — a permission revoked between two loads
+has to take the row with it.
 A reading that fails takes the whole load with it, so `LocationWeather` holds a
 non-nullable `CurrentWeather`: the saved places share one network, and a
 half-loaded list is a state no screen draws.
@@ -133,6 +148,11 @@ data on the state and lets `copyWith(status: loading)` preserve it.
 results, no matches — are genuinely disjoint, and nothing needs to survive the
 transition between them. Where the states share data, the status enum wins;
 where they are disjoint, the sealed hierarchy does.
+
+**Exception: `LocationAccessCubit` has no state class at all.** Its state is
+`LocationAccess` itself — one datum with three disjoint values. It sits beside
+`SettingsCubit` rather than inside it precisely because it has something to
+await, which the next paragraph rules out.
 
 **Exception: `SettingsState` carries no status.** Preferences hydrate from a
 synchronous cache before the first frame, so there is no loading state that can
@@ -172,6 +192,19 @@ truth for components. Where they conflict, these are the resolutions:
 8. **The load failure borrows the empty state's shape.** The mockup draws no
    error screen at all, so `RGEmptyState` carries the message plus the retry
    button — the only state on this screen that needs an action.
+9. **The device position is titled "My location", not a city name.** The mockup
+   puts "Tokyo" under a `MY LOCATION` overline, but the platform reports a
+   coordinate and Open-Meteo has no reverse geocoder, so a name would cost a
+   second API on an app that speaks one without a key. With the label in the
+   title the overline only repeats it, so the row drops it.
+10. **Settings carries a Permissions section** the mockup does not have. No
+    screen in the design leads to the permission, so refusing it while keeping a
+    saved place leaves the denial screen unreachable and the app with nowhere to
+    recover. Its Location switch never flips on its own: both directions open
+    the system settings, because the app can ask for the permission but only the
+    OS can take it back. The denial screen's own action reads "Allow location"
+    rather than the mockup's "Search a city", which has no destination until the
+    search screen exists.
 
 ## Testing
 

@@ -12,6 +12,10 @@
   "@locationsTitle": {
     "description": "Title of the saved locations screen, and its label in the desktop sidebar."
   },
+  "locationsCurrent": "My location",
+  "@locationsCurrent": {
+    "description": "Title of the row for the device position, which has a reading but no place name."
+  },
   "locationsRowSummary": "{condition}  ·  Max {max}  Min {min}",
   "@locationsRowSummary": {
     "description": "Second line of a saved location row: today's condition and range.",
@@ -35,6 +39,26 @@
   "locationsEmptyMessage": "Search for a city to see its weather and add it to your list.",
   "@locationsEmptyMessage": {
     "description": "Body copy under the empty list title."
+  },
+  "locationsPermissionOverline": "Location access",
+  "@locationsPermissionOverline": {
+    "description": "Label above the title of the permission denied state."
+  },
+  "locationsPermissionTitle": "Permission denied",
+  "@locationsPermissionTitle": {
+    "description": "Shown instead of the empty state when location access was refused and nothing is saved."
+  },
+  "locationsPermissionMessage": "Weather can't read your location. You can still follow any place in the world by searching for it.",
+  "@locationsPermissionMessage": {
+    "description": "Body of the permission denied state."
+  },
+  "locationsAllow": "Allow location",
+  "@locationsAllow": {
+    "description": "Action of the permission denied state: asks again, or opens the system settings when the platform will not ask."
+  },
+  "locationsPermissionFootnote": "Enable location access in Settings to see your current position automatically.",
+  "@locationsPermissionFootnote": {
+    "description": "Closing line of the permission denied state, pointing at the system settings."
   },
   "locationsErrorTitle": "Couldn't load the weather",
   "@locationsErrorTitle": {
@@ -120,6 +144,14 @@
   "settingsLanguage": "Language",
   "@settingsLanguage": {
     "description": "Section header above the language picker. Uppercased on render. The options themselves are endonyms and are not translated."
+  },
+  "settingsPermissions": "Permissions",
+  "@settingsPermissions": {
+    "description": "Header of the settings section that carries the permission switches."
+  },
+  "settingsLocation": "Location",
+  "@settingsLocation": {
+    "description": "Label of the switch that reports and recovers the location permission."
   },
   "settingsVersion": "v{version}",
   "@settingsVersion": {

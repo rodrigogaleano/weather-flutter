@@ -6,9 +6,11 @@ import 'package:rg_design_system/rg_design_system.dart';
 import 'package:weather_flutter/config/dependencies.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
+import 'package:weather_flutter/ui/core/on_resume.dart';
 import 'package:weather_flutter/ui/locations/locations_cubit.dart';
 import 'package:weather_flutter/ui/locations/locations_state.dart';
 import 'package:weather_flutter/ui/locations/widgets/dismissible_location_row.dart';
+import 'package:weather_flutter/ui/locations/widgets/location_row.dart';
 import 'package:weather_flutter/ui/locations/widgets/locations_top_bar.dart';
 
 class LocationsScreen extends StatelessWidget {
@@ -24,22 +26,31 @@ class LocationsScreen extends StatelessWidget {
         unawaited(cubit.load());
         return cubit;
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!desktop) const LocationsTopBar(),
-              Expanded(
-                child: Padding(
-                  // On wide layouts the page padding comes from AppShell.
-                  padding: desktop
-                      ? EdgeInsets.zero
-                      : const EdgeInsets.symmetric(horizontal: RGSpacing.lg),
-                  child: _Body(desktop: desktop),
-                ),
+      child: Builder(
+        builder: (context) => OnResume(
+          // Coming back is both when a permission granted in the system
+          // settings lands and when the readings are stalest.
+          onResume: () => unawaited(context.read<LocationsCubit>().load()),
+          child: Scaffold(
+            body: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!desktop) const LocationsTopBar(),
+                  Expanded(
+                    child: Padding(
+                      // On wide layouts the page padding comes from AppShell.
+                      padding: desktop
+                          ? EdgeInsets.zero
+                          : const EdgeInsets.symmetric(
+                              horizontal: RGSpacing.lg,
+                            ),
+                      child: _Body(desktop: desktop),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -62,11 +73,13 @@ class _Body extends StatelessWidget {
         if (state.status == LocationsStatus.failure) {
           return const _LoadFailure();
         }
-        if (state.locations.isNotEmpty) {
+        if (state.current != null || state.locations.isNotEmpty) {
           return _List(state: state, desktop: desktop);
         }
         if (state.isEmpty) {
-          return const _Empty();
+          return state.permissionDenied
+              ? const _PermissionDenied()
+              : const _Empty();
         }
         return const SizedBox.shrink();
       },
@@ -83,6 +96,7 @@ class _List extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final current = state.current;
 
     return ListView(
       padding: EdgeInsets.only(top: desktop ? 0 : RGSpacing.lg),
@@ -91,6 +105,10 @@ class _List extends StatelessWidget {
           RGText.h2(l10n.locationsTitle),
           const SizedBox(height: RGSpacing.lg),
         ],
+        // Outside the Dismissible: there is nothing to delete about where the
+        // device is standing.
+        if (current != null)
+          LocationRow(title: l10n.locationsCurrent, weather: current),
         for (final entry in state.locations)
           DismissibleLocationRow(key: ValueKey(entry.location), entry: entry),
       ],
@@ -109,6 +127,30 @@ class _Empty extends StatelessWidget {
       child: RGEmptyState(
         title: l10n.locationsEmptyTitle,
         message: l10n.locationsEmptyMessage,
+      ),
+    );
+  }
+}
+
+/// The mockup pairs this with a "Search a city" button, which is held back
+/// until the search screen exists to receive it.
+class _PermissionDenied extends StatelessWidget {
+  const _PermissionDenied();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Center(
+      child: RGEmptyState(
+        overline: l10n.locationsPermissionOverline,
+        title: l10n.locationsPermissionTitle,
+        message: l10n.locationsPermissionMessage,
+        action: RGButton.filled(
+          l10n.locationsAllow,
+          onPressed: context.read<LocationsCubit>().requestAccess,
+        ),
+        footnote: l10n.locationsPermissionFootnote,
       ),
     );
   }

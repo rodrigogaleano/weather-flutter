@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:weather_flutter/data/repositories/locations/locations_repository.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository.dart';
+import 'package:weather_flutter/domain/location/location_failure.dart';
+import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
 import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/domain/models/location_weather.dart';
@@ -23,6 +25,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(tokyo);
+    registerFallbackValue(tokyo.coordinates);
   });
 
   setUp(() {
@@ -30,12 +33,26 @@ void main() {
     weather = _MockWeatherRepository();
     when(() => locations.saved).thenReturn(const []);
     when(() => locations.remove(any())).thenAnswer((_) async {});
+    // The neutral outcome: no row on top and no permission screen, so each
+    // test below stays about the saved list.
+    when(locations.currentPosition).thenAnswer(
+      (_) async => const Result<Coordinates, LocationFailure>.error(
+        LocationFailure.unavailable,
+      ),
+    );
   });
 
-  void stubWeather(Location location, CurrentWeather reading) {
-    when(() => weather.currentWeather(location)).thenAnswer(
+  void stubWeatherAt(Coordinates coordinates, CurrentWeather reading) {
+    when(() => weather.currentWeather(coordinates)).thenAnswer(
       (_) async => Result<CurrentWeather, WeatherFailure>.ok(reading),
     );
+  }
+
+  void stubWeather(Location location, CurrentWeather reading) =>
+      stubWeatherAt(location.coordinates, reading);
+
+  void stubPosition(Result<Coordinates, LocationFailure> result) {
+    when(locations.currentPosition).thenAnswer((_) async => result);
   }
 
   LocationsCubit build() =>
@@ -79,7 +96,7 @@ void main() {
       setUp: () {
         when(() => locations.saved).thenReturn([tokyo, delhi]);
         stubWeather(tokyo, weatherAt(24));
-        when(() => weather.currentWeather(delhi)).thenAnswer(
+        when(() => weather.currentWeather(delhi.coordinates)).thenAnswer(
           (_) async => const Result<CurrentWeather, WeatherFailure>.error(
             WeatherFailure.network,
           ),
@@ -125,7 +142,9 @@ void main() {
       setUp: () {
         when(() => locations.saved).thenReturn([tokyo]);
         var attempt = 0;
-        when(() => weather.currentWeather(tokyo)).thenAnswer((_) async {
+        when(() => weather.currentWeather(tokyo.coordinates)).thenAnswer((
+          _,
+        ) async {
           attempt++;
           return attempt == 1
               ? const Result<CurrentWeather, WeatherFailure>.error(
@@ -144,6 +163,132 @@ void main() {
         LocationsState(
           status: LocationsStatus.success,
           locations: [LocationWeather(location: tokyo, weather: weatherAt(24))],
+        ),
+      ],
+    );
+  });
+
+  group('current position', () {
+    blocTest<LocationsCubit, LocationsState>(
+      'pins the device reading above the saved places',
+      setUp: () {
+        stubPosition(const Result.ok(here));
+        stubWeatherAt(here, weatherAt(18));
+        when(() => locations.saved).thenReturn([tokyo]);
+        stubWeather(tokyo, weatherAt(24));
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      skip: 1,
+      expect: () => [
+        LocationsState(
+          status: LocationsStatus.success,
+          current: weatherAt(18),
+          locations: [LocationWeather(location: tokyo, weather: weatherAt(24))],
+        ),
+      ],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
+      'a refused permission still loads the saved places',
+      setUp: () {
+        stubPosition(const Result.error(LocationFailure.permissionDenied));
+        when(() => locations.saved).thenReturn([tokyo]);
+        stubWeather(tokyo, weatherAt(24));
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      skip: 1,
+      expect: () => [
+        LocationsState(
+          status: LocationsStatus.success,
+          permissionDenied: true,
+          locations: [LocationWeather(location: tokyo, weather: weatherAt(24))],
+        ),
+      ],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
+      'a refused permission with nothing saved is what the denial screen reads',
+      setUp: () =>
+          stubPosition(const Result.error(LocationFailure.permissionDenied)),
+      build: build,
+      act: (cubit) => cubit.load(),
+      skip: 1,
+      expect: () => const [
+        LocationsState(
+          status: LocationsStatus.success,
+          permissionDenied: true,
+        ),
+      ],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
+      'an unavailable sensor leaves the denial flag down',
+      setUp: () =>
+          stubPosition(const Result.error(LocationFailure.unavailable)),
+      build: build,
+      act: (cubit) => cubit.load(),
+      skip: 1,
+      expect: () => const [LocationsState(status: LocationsStatus.success)],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
+      'an unreachable reading for the device fails the whole load',
+      setUp: () {
+        stubPosition(const Result.ok(here));
+        when(() => weather.currentWeather(here)).thenAnswer(
+          (_) async => const Result<CurrentWeather, WeatherFailure>.error(
+            WeatherFailure.network,
+          ),
+        );
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      skip: 1,
+      expect: () => const [
+        LocationsState(
+          status: LocationsStatus.failure,
+          failure: WeatherFailure.network,
+        ),
+      ],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
+      'a permission granted between two loads fills the row',
+      setUp: () {
+        stubPosition(const Result.error(LocationFailure.permissionDenied));
+        stubWeatherAt(here, weatherAt(18));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        stubPosition(const Result.ok(here));
+        await cubit.load();
+      },
+      skip: 3,
+      expect: () => [
+        LocationsState(status: LocationsStatus.success, current: weatherAt(18)),
+      ],
+    );
+
+    blocTest<LocationsCubit, LocationsState>(
+      'a permission revoked between two loads clears the row',
+      setUp: () {
+        stubPosition(const Result.ok(here));
+        stubWeatherAt(here, weatherAt(18));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        stubPosition(const Result.error(LocationFailure.permissionDenied));
+        await cubit.load();
+      },
+      skip: 3,
+      expect: () => const [
+        LocationsState(
+          status: LocationsStatus.success,
+          permissionDenied: true,
         ),
       ],
     );
