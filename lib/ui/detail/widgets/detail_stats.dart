@@ -85,17 +85,19 @@ class _WindSpeed extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        RGText.h3('${speed.round()}'),
-        const SizedBox(width: RGSpacing.xs),
-        RGText.caption(
-          AppLocalizations.of(context).detailWindUnit,
-          color: scheme.onSurfaceVariant,
-        ),
-      ],
+    return Text.rich(
+      TextSpan(
+        style: RGTextStyles.h3.copyWith(color: scheme.onSurface),
+        children: [
+          TextSpan(text: '${speed.round()}'),
+          TextSpan(
+            text: ' ${AppLocalizations.of(context).detailWindUnit}',
+            style: RGTextStyles.caption.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
