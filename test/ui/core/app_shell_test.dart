@@ -60,7 +60,7 @@ void main() {
     await tester.tap(find.widgetWithText(RGNavItem, 'Settings'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(RGSwitch), findsOneWidget);
+    expect(find.widgetWithText(RGSwitch, 'Dark mode'), findsOneWidget);
     // Outside the nested Navigator, so the page changed under it.
     expect(find.byType(RGSidebar), findsOneWidget);
   });

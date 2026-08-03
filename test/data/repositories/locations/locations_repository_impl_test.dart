@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:weather_flutter/data/data_sources/geolocation_data_source.dart';
 import 'package:weather_flutter/data/data_sources/shared_preferences_local_data_source.dart';
 import 'package:weather_flutter/data/repositories/locations/locations_repository_impl.dart';
+import 'package:weather_flutter/domain/location/location_access.dart';
 import 'package:weather_flutter/domain/location/location_failure.dart';
 import 'package:weather_flutter/domain/models/location.dart';
 import 'package:weather_flutter/utils/result.dart';
@@ -127,6 +128,36 @@ void main() {
         errorFailure(await repository.currentPosition()),
         LocationFailure.permissionDenied,
       );
+    });
+  });
+
+  group('location access', () {
+    test('reports what the sensor says', () async {
+      final geolocation = _MockGeolocationDataSource();
+      when(geolocation.access).thenAnswer((_) async => LocationAccess.denied);
+      final repository = await _repositoryWith(null, geolocation: geolocation);
+
+      expect(await repository.locationAccess(), LocationAccess.denied);
+    });
+
+    test('forwards the request to the sensor', () async {
+      final geolocation = _MockGeolocationDataSource();
+      when(geolocation.requestAccess).thenAnswer((_) async {});
+      final repository = await _repositoryWith(null, geolocation: geolocation);
+
+      await repository.requestLocationAccess();
+
+      verify(geolocation.requestAccess).called(1);
+    });
+
+    test('forwards the settings detour to the sensor', () async {
+      final geolocation = _MockGeolocationDataSource();
+      when(geolocation.openSettings).thenAnswer((_) async {});
+      final repository = await _repositoryWith(null, geolocation: geolocation);
+
+      await repository.openLocationSettings();
+
+      verify(geolocation.openSettings).called(1);
     });
   });
 }

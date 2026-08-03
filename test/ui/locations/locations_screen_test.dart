@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:weather_flutter/config/dependencies.dart';
 import 'package:weather_flutter/data/data_sources/geolocation_data_source.dart';
 import 'package:weather_flutter/data/repositories/weather/weather_repository.dart';
+import 'package:weather_flutter/domain/location/location_access.dart';
 import 'package:weather_flutter/domain/location/location_failure.dart';
 import 'package:weather_flutter/domain/models/coordinates.dart';
 import 'package:weather_flutter/domain/models/current_weather.dart';
@@ -26,7 +28,7 @@ class _MockGeolocationDataSource extends Mock
 /// Seeds the store and swaps the network and the sensor out, then pumps the
 /// real app so the DI bootstrap and the router are exercised like the other
 /// widget tests.
-Future<void> _pumpWith(
+Future<_MockGeolocationDataSource> _pumpWith(
   WidgetTester tester,
   List<Location> saved, {
   Result<Coordinates, LocationFailure> position = const Result.error(
@@ -49,11 +51,15 @@ Future<void> _pumpWith(
 
   final geolocation = _MockGeolocationDataSource();
   when(geolocation.currentPosition).thenAnswer((_) async => position);
+  when(geolocation.access).thenAnswer((_) async => LocationAccess.denied);
+  when(geolocation.requestAccess).thenAnswer((_) async {});
   await getIt.unregister<GeolocationDataSource>();
   getIt.registerSingleton<GeolocationDataSource>(geolocation);
 
   await tester.pumpWidget(const WeatherApp());
   await tester.pumpAndSettle();
+
+  return geolocation;
 }
 
 void main() {
@@ -87,6 +93,44 @@ void main() {
 
     expect(find.text('Permission denied'), findsOneWidget);
     expect(find.text('No locations yet'), findsNothing);
+  });
+
+  testWidgets('allowing from the denial screen loads the position', (
+    tester,
+  ) async {
+    final geolocation = await _pumpWith(
+      tester,
+      const [],
+      position: const Result.error(LocationFailure.permissionDenied),
+    );
+    when(
+      geolocation.currentPosition,
+    ).thenAnswer((_) async => const Result.ok(here));
+
+    await tester.tap(find.text('Allow location'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My location'), findsOneWidget);
+    expect(find.text('Permission denied'), findsNothing);
+  });
+
+  testWidgets('returning to the app rereads a permission granted outside', (
+    tester,
+  ) async {
+    final geolocation = await _pumpWith(
+      tester,
+      const [],
+      position: const Result.error(LocationFailure.permissionDenied),
+    );
+    when(
+      geolocation.currentPosition,
+    ).thenAnswer((_) async => const Result.ok(here));
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(find.text('My location'), findsOneWidget);
   });
 
   testWidgets('the device position leads the list, undeletable', (
