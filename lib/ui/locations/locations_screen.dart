@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rg_design_system/rg_design_system.dart';
 import 'package:weather_flutter/config/dependencies.dart';
 import 'package:weather_flutter/l10n/generated/app_localizations.dart';
+import 'package:weather_flutter/routing/routes.dart';
 import 'package:weather_flutter/ui/core/breakpoints.dart';
 import 'package:weather_flutter/ui/core/on_resume.dart';
 import 'package:weather_flutter/ui/locations/locations_cubit.dart';
@@ -127,13 +129,12 @@ class _Empty extends StatelessWidget {
       child: RGEmptyState(
         title: l10n.locationsEmptyTitle,
         message: l10n.locationsEmptyMessage,
+        action: const _SearchCityButton(),
       ),
     );
   }
 }
 
-/// The mockup pairs this with a "Search a city" button, which is held back
-/// until the search screen exists to receive it.
 class _PermissionDenied extends StatelessWidget {
   const _PermissionDenied();
 
@@ -146,14 +147,33 @@ class _PermissionDenied extends StatelessWidget {
         overline: l10n.locationsPermissionOverline,
         title: l10n.locationsPermissionTitle,
         message: l10n.locationsPermissionMessage,
-        action: RGButton.filled(
-          l10n.locationsAllow,
-          onPressed: context.read<LocationsCubit>().requestAccess,
+        // The mockup offers the search alone. The permission keeps a way back
+        // under it, since this screen is where a refusal is felt.
+        action: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const _SearchCityButton(),
+            const SizedBox(height: RGSpacing.sm),
+            RGButton.text(
+              l10n.locationsAllow,
+              onPressed: context.read<LocationsCubit>().requestAccess,
+            ),
+          ],
         ),
         footnote: l10n.locationsPermissionFootnote,
       ),
     );
   }
+}
+
+class _SearchCityButton extends StatelessWidget {
+  const _SearchCityButton();
+
+  @override
+  Widget build(BuildContext context) => RGButton.filled(
+    AppLocalizations.of(context).locationsSearchCity,
+    onPressed: () => context.go(Routes.search),
+  );
 }
 
 /// The mockup draws no load failure, so it borrows the empty state's shape and

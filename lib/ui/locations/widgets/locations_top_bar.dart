@@ -32,11 +32,21 @@ class LocationsTopBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               RGText.overline(l10n.appTitle.toUpperCase()),
-              RGButton.icon(
-                icon: Icons.settings_outlined,
-                tooltip: l10n.settingsTitle,
-                onPressed: () => context.go(Routes.settings),
-                variant: RGButtonVariant.text,
+              Row(
+                children: [
+                  RGButton.icon(
+                    icon: Icons.search,
+                    tooltip: l10n.searchTitle,
+                    onPressed: () => context.go(Routes.search),
+                    variant: RGButtonVariant.text,
+                  ),
+                  RGButton.icon(
+                    icon: Icons.settings_outlined,
+                    tooltip: l10n.settingsTitle,
+                    onPressed: () => context.go(Routes.settings),
+                    variant: RGButtonVariant.text,
+                  ),
+                ],
               ),
             ],
           ),

@@ -78,7 +78,13 @@ layout.
 - **Routing**: `go_router`. Paths are constants in `routing/routes.dart`. There
   is no auth, so no redirect and no `refreshListenable`. `/settings` is declared
   as a child of `/` so navigating to it builds a two-page stack and the back
-  arrow pops. The `GoRouter` is a field of `_WeatherAppState`, never rebuilt:
+  arrow pops. `/search` is top-level instead, and every way in and out of it is
+  a `go`: that replaces the stack, so the list is rebuilt on the way back and a
+  city saved from the search is already on it. Nested, the list would survive
+  underneath and go stale — and on wide layouts, where the way in is the
+  sidebar, there is no `pop` to hand a result back to. The price is a push
+  animation in both directions on narrow layouts. The `GoRouter` is a field of
+  `_WeatherAppState`, never rebuilt:
   `MaterialApp` rebuilds on every settings change, and a fresh router would
   reset the navigation stack. Every route sits under a single `ShellRoute` that
   wraps them in `AppShell` — a shell rather than a wrapper inside each screen,
@@ -90,7 +96,8 @@ layout.
   draws `RGSidebar` and caps the page at `maxWidth: 720` with 48/72 padding, so
   no screen repeats those numbers. Below it the shell is a pass-through: the
   mobile top bar differs per screen — a wordmark plus actions on the list, a
-  back arrow on settings — so each screen owns its own under `widgets/`. The
+  back arrow on settings, a back arrow around the field on the search — so each
+  screen owns its own under `widgets/`. The
   breakpoint reads `MediaQuery.sizeOf`, not a `LayoutBuilder`: inside the
   content column a `LayoutBuilder` measures the viewport minus the 240px
   sidebar and would flip the screen back to the mobile layout.
@@ -144,10 +151,11 @@ subclass means `Loading` cannot carry the previous list, and the design
 degenerates into a `LoadingWithPreviousData` variant. A status enum keeps the
 data on the state and lets `copyWith(status: loading)` preserve it.
 
-**Exception: `SearchState` is a sealed class.** Its three states — initial,
-results, no matches — are genuinely disjoint, and nothing needs to survive the
+**Exception: `SearchState` is a sealed class.** Its states — initial, results,
+no matches, failure — are genuinely disjoint, and nothing needs to survive the
 transition between them. Where the states share data, the status enum wins;
-where they are disjoint, the sealed hierarchy does.
+where they are disjoint, the sealed hierarchy does. The failure is the one the
+design does not draw, and it carries the query so the retry can repeat it.
 
 **Exception: `LocationAccessCubit` has no state class at all.** Its state is
 `LocationAccess` itself — one datum with three disjoint values. It sits beside
@@ -202,9 +210,17 @@ truth for components. Where they conflict, these are the resolutions:
     saved place leaves the denial screen unreachable and the app with nowhere to
     recover. Its Location switch never flips on its own: both directions open
     the system settings, because the app can ask for the permission but only the
-    OS can take it back. The denial screen's own action reads "Allow location"
-    rather than the mockup's "Search a city", which has no destination until the
-    search screen exists.
+    OS can take it back.
+11. **The denial screen carries both actions.** The mockup offers only "Search a
+    city"; the screen puts it on top as the filled action and keeps "Allow
+    location" under it as a text button, so a refusal can still be undone from
+    the screen that reports it. The empty state takes the same search button,
+    which the desktop mockup replaces with a note pointing at the sidebar — a
+    note that says nothing on narrow layouts, where there is no sidebar.
+12. **The search field is debounced by 300 ms and ignores a single letter.**
+    Neither is in the mockup, which draws a two-letter query already resolved.
+    The geocoder is a network call per keystroke otherwise, and one letter
+    matches half the planet.
 
 ## Testing
 
